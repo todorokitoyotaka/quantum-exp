@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>測り方の形</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}h3 a{font-size:13px;margin-left:8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+td:first-child{white-space:nowrap}#ev td{white-space:nowrap}</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / 測り方の形</div>
+<h1>しきい値を賢くしても効かない。測定の形は少しだけ効く</h1>
+<p><a href="threshold.html">実験 6</a> のしきい値を、状況に応じて変えたらさらに良くなるかを調べた。次に、測定に使う補助の GKP の形を変えた。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>しきい値を状況で変えても、良くならなかった。</b>固定のままでよい。</li>
+<li><b>残りの損は、測り直しが反対側を傷めること自体から来る。</b>もし傷めずに測り直せるなら、12 dB の失敗は 6.5% から 2.7% まで下がる。これが、測り直し方の工夫で届く限界になる。</li>
+<li><b>補助の形を少しだけ「弱く読む」側に変えると、12 dB で失敗が約 5% 減った</b>（6.50% → 6.14%）。14 dB でも 5〜9% 減ったが、誤差と区別しきれない。16 dB では差がなかった。</li>
+</ol>
+
+<h2>しきい値を状況で変える</h2>
+<p>同じ乱数で並べて比べた。プラスは固定より悪いことを表す。</p>
+<div class="wide" id="t1"></div>
+<p>効かない理由は単純で、<b>両側が同時に怪しくなることがほとんどない</b>。怪しければすぐ測り直すので、迷いが次まで残らない。12 dB でも、100 段で 0.03 回ほどしか起きない。</p>
+
+<h2>どこまで良くなりうるか</h2>
+<div class="wide" id="t2"></div>
+<p>「傷めない」は、測り直しで反対側に雑音が入らないと仮定した場合で、実際にはできない。12〜14 dB では差が残り、16 dB ではもうほとんど限界に達している。</p>
+
+<h2>補助の GKP の形を変える</h2>
+<p>補助の GKP は、位置と運動量の格子点にそれぞれ幅を持つ。読み取る側の幅を広げて弱く読むと、反対側に入る雑音は減る。平均の光子数がほぼ同じになる範囲で、この配分を変えた。1 が正方形で、これまでの設定にあたる。</p>
+<figure><figcaption>読み取りの粗さと、100 段後の失敗確率</figcaption><div class="sub">右ほど弱く読む。縦棒は標準誤差の 2 倍。測り直しには正方形のままの補助を使った</div><div class="multi" id="ch"></div></figure>
+<p>1.1〜1.2 倍がよく、それ以上は悪くなる。先に広く探したときは、強く読む側（0.7 倍）で 12 dB の失敗が 17% まで増えた。測り直しの方の形は、正方形のままでよかった。</p>
+
+<h2>装置の幾何を最適化するのは無茶か</h2>
+<p><b>無茶ではない。ただし「幾何」のどれを動かすかで、難しさが違う。</b></p>
+<div class="wide"><table><tr><th>動かすもの</th><th>見込み</th></tr>
+<tr><td>ループの長さと訂正の間隔</td><td><b>できる。先行研究もある。</b><a href="https://arxiv.org/abs/2603.21721">Chatterjee ほか 2026</a> が、ファイバーのループに GKP を保存するときの最適な区間長を計算した。保存時間にはほとんどよらず、GKP の質で決まる。約 6.7 dB より下では、途中で直すと逆効果。実験 4 と同じ問いで、傾向も合う</td></tr>
+<tr><td>測定の形（今回）</td><td>できる。得は数 % と小さい</td></tr>
+<tr><td>GKP の格子の形</td><td>できる。六角形が正方形より強いことや、雑音が片側に偏るときの長方形は、すでに研究がある</td></tr>
+<tr><td>ループのつなぎ方全体</td><td>候補が多く、広く探す価値がある。長さの組によって作れない操作があることも<a href="https://arxiv.org/abs/2612.35526">調べられている</a>（要旨だけ確認）</td></tr>
+<tr><td>部品の配置や曲げ方まで</td><td>今の計算では無理。部品ごとの損失、曲げ損失、温度による位相の揺れなど、実測値がいる</td></tr></table></div>
+<p>次にやるなら<b>ループのつなぎ方</b>がよい。スイッチを通るたびの損失と、長さに比例する損失を分けて入れ、ループの本数、長さ、訂正の間隔を同時に選ぶ。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>試した状況は、反対側の迷いと残り段数だけ。ほかの情報を使う方法は調べていない。ただし、上の限界を超えることはない。</li>
+<li>限界は「測定の形が正方形で、測り直しは 1 回につき 3 度まで」の場合。形を変えれば限界も動く。</li>
+<li>長方形の補助を、同じ質で作れると仮定した。平均光子数の条件は近似で、作る難しさの違いは入れていない。</li>
+</ul>
+<p class="sub">計算: projects/quantum-exp/adaptive.js。広く探した後、形の比較は別の乱数で 10 万〜30 万回ずつ計算し直した。限界は 6 万〜20 万回、しきい値の比較は 4 万〜6 万回。2026-12-28</p>
+</main><div id="tip"></div>
+<script src="adaptive-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip');
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const f=q=>`${(q.f*100).toFixed(q.f<.01?3:2)} ± ${(q.se*100).toFixed(q.f<.01?3:2)}%`,nm=q=>`損失 ${+(q.eps*100).toFixed(1)}%、${q.dB} dB`,F=i=>DATA.shape.fine.filter(q=>q.i===i).sort((a,b)=>a.ra-b.ra);
+const sg=v=>(v>0?'+':'')+(v*100).toFixed(3);
+$('t1').innerHTML=table(['変え方',...DATA.pair.map(nm)],Object.keys(DATA.pair[0].o).map(n=>[n==='fixed'?'固定（基準）':n,...DATA.pair.map(p=>{const q=p.o[n];return n==='fixed'?f(q):q.up+q.dn?`${sg(q.d)} ± ${(q.dse*100).toFixed(3)}`:'同じ'})]));
+$('t2').innerHTML=table(['条件','測り直さない','計算で決めた固定しきい値','傷めずに測り直せたら（限界）'],[0,1,2,3].map(i=>[nm(F(i)[0]),f(DATA.never[i]),f(F(i)[0]),f(DATA.shape.free.find(q=>q.i===i))]));
+for(const i of [0,1,2,3]){const D=F(i),d=document.createElement('div');d.innerHTML=`<h3>${nm(D[0])}</h3>`;$('ch').append(d);
+ const W=420,H=210,l=52,r=14,T=10,B=36,y1=Math.max(...D.map(q=>q.f+2*q.se))*1.05,y0=0,X=v=>l+14+(v-1)/.45*(W-l-r-28),Y=p=>H-B-(p-y0)/(y1-y0)*(H-T-B),s=el(d,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':nm(D[0])+' の読み取りの粗さと失敗確率'}),st=[.0002,.001,.005,.02].find(v=>y1/v<=5);
+ for(let p=0;p<=y1;p+=st){el(s,'line',{x1:l,x2:W-r,y1:Y(p),y2:Y(p),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(p)+4,'text-anchor':'end'},+(p*100).toFixed(2)+'%')}
+ for(const q of D)el(s,'text',{x:X(q.ra),y:H-20,'text-anchor':'middle'},q.ra);el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},'読み取りの粗さ（正方形 = 1）');
+ el(s,'polyline',{points:D.map(q=>X(q.ra)+','+Y(q.f)).join(' '),fill:'none',stroke:'#257de0','stroke-width':2});
+ for(const q of D){el(s,'line',{x1:X(q.ra),x2:X(q.ra),y1:Y(q.f-2*q.se),y2:Y(q.f+2*q.se),stroke:'#257de0','stroke-width':1.5});el(s,'circle',{cx:X(q.ra),cy:Y(q.f),r:4,fill:'#257de0',stroke:'#fffdf8','stroke-width':2})}
+ const h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'});
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width,q=D.reduce((a,c)=>Math.abs(X(c.ra)-px)<Math.abs(X(a.ra)-px)?c:a);tip.style.display='block';tip.textContent=`読み取りの粗さ ${q.ra} 倍\n反対側への雑音 ${(1/(2-1/q.ra)).toFixed(2)} 倍\n失敗 ${f(q)}`;tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>tip.style.display='none')}
+{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(['粗さ',...[0,1,2,3].map(i=>nm(F(i)[0]))],F(0).map((q,j)=>[q.ra+' 倍',...[0,1,2,3].map(i=>f(F(i)[j]))]))+'</div>';$('ch').after(d)}
+</script></html>

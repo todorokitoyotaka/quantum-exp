@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>痕跡を消す代償</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;vertical-align:top;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto;margin-bottom:14px}.wide td:first-child{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / <a href="avoid.html">道をふさぐと光はどこへ行くか</a> / 痕跡を消す代償</div>
+<h1>「通った痕跡」を消すと、代わりに何が増えるか</h1>
+<p><a href="avoid.html">実験 11</a> の「何も通らない」方式では、届いた光子がボブ側の道に弱い痕跡を残していた。Aharonov と Vaidman は、これを消す修正を 2019 年に示している。その修正を同じ計算に入れ、損失と、外に漏れる情報がどう変わるかを調べた。すべて手元の計算で、実機の実験ではない。</p>
+
+<h2>結論（実験 13）</h2>
+<ol>
+<li><b>痕跡は、理想の装置なら 1 次の範囲で完全に消える。</b></li>
+<li><b>代わりに、損失に 4 倍弱くなる。</b>古典の限界 2/3 を超えられる 1 周の損失は、約 0.04% から約 0.01% に下がる。</li>
+<li><b>外に漏れる情報も増える。</b>回数を最適にして比べると、調べた損失（0.001〜0.3%）で 1.3〜1.4 倍。痕跡が消えることと、外に何も知られないことは別だった。</li>
+<li><b>痕跡が消えるのは、目印が十分に弱く、鏡が正確なときだけ。</b>同じ目印を使い続けると、鏡の角度が 2〜4% ずれただけで、1 回通った光子と同じ大きさに戻る。</li>
+</ol>
+
+<h2>何を変えたか</h2>
+<p>元の方式は、外側の鏡 1 枚ごとに、ボブ側とつながる内側の鎖（N 回）を 1 本通す。修正版は、同じ鎖を<b>続けて 2 本</b>通す。どちらも、鎖の終わりにボブ側へ出た光は捨てる。</p>
+<ul>
+<li><b>壁がないとき。</b>内側に入った光は 1 本目の終わりで全部捨てられ、2 本目には何も入らない。一方、届いた光子から時間を逆にたどると、2 本目までしか戻れない。痕跡は両方が重なる場所にだけ残るので、どこにも残らない。</li>
+<li><b>壁があるとき。</b>働きは同じだが、壁の前を通る回数が 2 倍になり、当たる分もほぼ 2 倍になる。</li>
+</ul>
+
+<h2>損失と漏れる情報</h2>
+<figure><figcaption>1 周の損失を変えたとき</figcaption><div class="sub">損失ごとに、忠実度が最もよい回数を方式別に選んだ。届かなかった分は 0 点。破線は古典の限界 2/3</div><div class="leg" id="l"></div><div class="multi"><div><h3>送った状態の忠実度</h3><div id="f"></div></div><div><h3>外に漏れる情報（最大 1 ビット）</h3><div id="b"></div></div></div></figure>
+<div class="wide" id="t1"></div>
+<p><b>4 倍になる理由。</b>失敗の割合は、回数を最適にすると、損失が小さいとき √(鎖の本数) × 損失の 4 乗根に比例する。2 本にすると失敗は √2 倍（計算では、損失が 10 億分の 1 のとき <span id="r"></span> 倍）。同じ成績に戻すには、損失を 1/4 にする必要がある。</p>
+<h3>同じ回数で比べても増えるか</h3>
+<div class="wide" id="t2"></div>
+<p>増える。壁がないときの届き方は、損失がなければ修正の前後でまったく同じで、悪くなるのは壁があるとき。「忠実度 2/3 を超える設定のうち、漏れが最小のもの」を選び直しても、修正版の方が多く漏れた（損失 0.001% で <span id="m"></span> ビット）。</p>
+
+<h2>痕跡はどこまで消えるか</h2>
+<p>下の数字は、1 回通った光子が残す痕跡を 1 としたときの大きさ。「別々」は通るたびに新しい目印を置く場合、「同じ」は 1 つの目印を使い続ける場合。</p>
+<h3>目印の強さを変える</h3>
+<div class="wide" id="t3"></div>
+<h3>内側の鏡の角度をずらす（目印はごく弱い）</h3>
+<div class="wide" id="t4"></div>
+<ul>
+<li><b>別々の目印なら、修正はよく効く。</b>目印が強くても鏡がずれても、試した範囲で痕跡は 1 回通った光子の最大 1.3%。</li>
+<li><b>同じ目印だと、消えたとは言い切れない。</b>影響が足し合わさるので、外 20 × 内 400 では、目印の変わる確率が 1 回あたり約 0.0003% を超えると 1 に戻る。それでも、同じ条件の元の方式よりは小さい。</li>
+</ul>
+
+<h2>先行研究との関係</h2>
+<ul>
+<li>修正の方法と、1 次の痕跡が消えることは <a href="https://arxiv.org/abs/1805.10634">Aharonov・Vaidman 2019</a> の結果で、ここでは検算にあたる。壁があるときの損失が 2 倍になることも、論文に「もともと小さいので問題ない」と書かれている。ここで加えたのは、道の損失があるときの具体的な代償。</li>
+<li><a href="https://arxiv.org/abs/2308.10165">Pan ほか 2023</a>（Vaidman も著者）は、痕跡を消す修正版を実験し、QR コードの画像を送った。量子状態ではなく、古典のデータ。</li>
+<li>「損失の許容が 1/4 になる」「漏れる情報が増える」と書いた文献は見つけていない。ただし検索は 1 回だけで、式の導き方も簡単なので、新しいとは主張しない。</li>
+</ul>
+
+<h2>予想が外れたところ</h2>
+<ul>
+<li>損失が小さいとき、失敗は 2<sup>2/3</sup> ≈ 1.59 倍に近づく → 計算では √2 ≈ 1.41 倍。壁に当たる分が外側の回数にも比例することを見落としていた。</li>
+</ul>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>「痕跡がなければ通っていない」と言ってよいかは、定義の問題で、この計算では決まらない。</li>
+<li>漏れる情報は、失われた光の行き先と時刻を外の世界がすべて知ると仮定した上限。届いた光子だけの話ではない。</li>
+<li>損失はどの道も同じと仮定した。壁の動作ミスや位相の乱れは入れていない。鏡のずれは、痕跡の計算にだけ入れた。</li>
+<li>1 周の損失が 1% 以上では、修正版の最適が「いつも壁なしと答える」だけの設定になり、比較にならないので載せていない。</li>
+<li>Aharonov・Vaidman は原文を、Pan ほかは要旨を読んだ。</li>
+</ul>
+<p class="sub">計算: projects/quantum-exp の carry2.js（--test で、鎖 1 本のとき実験 11 と一致すること、目印をすべて持つ総当たりと一致することを確認）。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="trace-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),C=['#257de0','#f47230','#1baf7a','#8a5cd6','#8a8578'];
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=(p,d=1)=>(Math.abs(p)*100).toFixed(d)+'%',ls=e=>+(e*100).toPrecision(3)+'%',leg=(id,a)=>$(id).innerHTML=a.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// S: [{n 名前, c 色, p [[x,y]], dash}]。lx = 横軸を対数に
+function plot(box,S,{H=240,x0,x1,y1,lx,xt,yt,xl,dots=[],ref,fx=String,fy=pc}){const W=Math.max(290,Math.min(860,box.clientWidth||400)),l=42,r=20,T=12,B=38,g=v=>lx?Math.log(v):v,X=v=>l+(g(v)-g(x0))/(g(x1)-g(x0))*(W-l-r),Y=v=>H-B-v/y1*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of yt){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},+(v*100).toFixed(1)+'%')}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-20,'text-anchor':'middle'},fx(v));el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ if(ref)el(s,'line',{x1:l,x2:W-r,y1:Y(ref),y2:Y(ref),stroke:'#161616','stroke-dasharray':'5 4'});
+ for(const [x,y,c] of dots)el(s,'circle',{cx:X(x),cy:Y(y),r:2.2,fill:c,opacity:.55});
+ for(const q of S)el(s,'polyline',{points:q.p.map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',stroke:q.c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-dasharray':q.dash||'none'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'}),K=S[0].p;
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,i)=>{if(Math.abs(X(q[0])-px)<Math.abs(X(K[j][0])-px))j=i});const x=X(K[j][0]);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=xl+' '+fx(K[j][0])+'\n'+S.map(q=>`${q.n}: ${fy(q.p[j][1])}`).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+const D=DATA,C2=['#257de0','#f47230'],nm=['元の方式','修正版'],by=R=>D.best.filter(q=>q.R===R),big=v=>v<1e-12?'0':v>=100?Math.round(v).toLocaleString():v<1e-3?v.toExponential(0).replace(/e-(\d+)/,' × 10<sup>−$1</sup>'):String(+v.toPrecision(2));
+leg('l',nm.map((n,i)=>[n,C2[i]]));
+for(const [id,k,ref,fy] of [['f','F',2/3,pc],['b','bits',0,v=>v.toFixed(3)]])plot($(id),[1,2].map((R,i)=>({n:nm[i],c:C2[i],p:by(R).map(q=>[q.e,q[k]])})),{x0:1e-5,x1:3e-3,lx:1,y1:1,xt:[1e-5,1e-4,1e-3],yt:[0,.25,.5,.75,1],xl:'1 周の損失',ref,fx:ls});
+$('t1').innerHTML=table(['1 周の損失','方式','外側 × 内側','忠実度','届く割合','届いた分だけの忠実度','漏れる情報（ビット）'],D.best.map(q=>[ls(q.e),nm[q.R-1],`${q.M} × ${q.N}${q.R>1?' × 2 本':''}`,pc(q.F),pc(q.P),pc(q.Fc,2),q.bits.toFixed(3)]));
+$('r').textContent=D.edge.ratio.at(-1).ratio.toFixed(2);{const m=D.fair.filter(q=>q.e===1e-5);$('m').textContent=m.map(q=>q.bits.toFixed(3)).join(' → ')}
+$('t2').innerHTML=table(['1 周の損失','方式','外側 × 内側','壁なしで届く','壁ありで届く','忠実度','漏れる情報（ビット）'],D.same.filter(q=>q.M===10).map(q=>[q.e?ls(q.e):'なし',q.name,`${q.M} × ${q.N}${q.R>1?' × 2 本':''}`,pc(q.P0),pc(q.P1),pc(q.F),q.bits.toFixed(3)]));
+const pair=(A,key,f,z)=>{const r=[];for(const q of A.filter(q=>q.R===1)){const w=A.find(x=>x.R===2&&x.M===q.M&&x[key]===q[key]);r.push([`${q.M} × ${q.N}`,f(q[key]),...['sep','same'].flatMap(k=>[q,w].map(x=>big(z(x,k))))])}return r},hd=x=>['外側 × 内側',x,'別々: 元','別々: 修正','同じ: 元','同じ: 修正'];
+$('t3').innerHTML=table(hd('1 回通ると目印が変わる確率'),pair(D.mark,'g',v=>+(v*100).toPrecision(3)+'%',(x,k)=>x[k]/x.g));
+$('t4').innerHTML=table(hd('角度のずれ'),pair(D.err,'err',v=>+(v*100).toPrecision(3)+'%',(x,k)=>k==='sep'?x.weak:x.same));
+</script></html>

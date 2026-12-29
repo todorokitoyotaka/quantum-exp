@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>鏡の切り替え順の実験</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / 鏡の切り替え順</div>
+<h1>フィボナッチ順は位相の揺らぎには効かず、鏡のずれに効いた</h1>
+<p>1 個の光子を 2 つのパルスに分けてループで回し、1 周ごとに鏡 A（2 つを入れ替える）か位相反転 B をかける。A と B の順番だけを変えて、元の量子状態がどれだけ壊れるかを計算した。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>位相の揺らぎに対して、フィボナッチに特別な強さはなかった。</b>ゆっくりした揺らぎは A と B の交互でも同じように消える。毎周ばらばらの揺らぎは、どの順番でも消えない。</li>
+<li><b>鏡が毎回 5% 回しすぎる場合は、交互よりずっと強い。</b>約 230 周での誤りは、交互 33% に対しフィボナッチ 2.4%。ずれが 1〜2% で約 150 周までなら、交互と同じか少し劣る。</li>
+<li><b>ただし、一番強い順番とは言えない。</b>既知の補正順 XY8（ABABBABA の繰り返し）は、試した 15 条件のうち 14 でフィボナッチより誤りが少なかった。逆転したのは、ずれ 5% で約 610 周のときだけ。</li>
+<li><b>XY8 をフィボナッチ順に並べても、良くならなかった。</b>一番強かったのは、XY8 と逆回転の XY8 を交互に並べる既知の XY16。5% のずれで 2560 周回しても、誤りは 0.4% のまま増えなかった。</li>
+</ol>
+
+<h2>鏡のずれ：周回を重ねたときの誤り</h2>
+<figure><figcaption>鏡と位相反転が毎回 5% 回しすぎるときの誤り（%）</figcaption><div class="sub">位相の揺らぎなし。開始位置 60 通りと、終点 41 周ぶんの平均。0% が無傷、50% で情報がない状態と同じ</div><div id="len" style="max-width:640px"></div></figure>
+<p>誤りは毎回同じ向きに出るので、同じ並びを繰り返すと少しずつ積み上がる。フィボナッチ順は同じ並びを一定の間隔で繰り返さないため、610 周まで 2〜3% で頭打ちに見える。ランダム順では打ち消しが起きず、すぐに壊れる。</p>
+<p>A と B の比率のおかげではない。ほぼ同じ比率の周期 ABAAB は、約 230 周で 39% まで壊れた。</p>
+
+<h2>追加実験：XY8 をフィボナッチ順に並べる</h2>
+<p>XY8 は前半 ABAB で残る誤りを、逆順の後半 BABA で消す。それでも残るわずかな誤りを、2 種類の XY8 をフィボナッチ順に並べて散らせないかを試した。</p>
+<figure><figcaption>鏡と位相反転が毎回 5% 回しすぎるときの誤り（%）</figcaption><div class="sub">最初の図と違い、必ず XY8 の頭から始め、終点は 97 周ぶんを平均。フィボナッチを使う並びは開始位置 60 通りの平均</div><div id="combo" style="max-width:640px"></div></figure>
+<ul>
+<li><b>A と B を入れ替えた XY8 と混ぜる：効果なし。</b>どちらの XY8 も、残る誤りの向きと大きさがほぼ同じだった。周期・フィボナッチ・ランダムのどの順に並べても、XY8 だけの場合との差は、5% のずれで 0.01 ポイント未満、10% でも約 0.5 ポイント以内だった。</li>
+<li><b>逆回転の XY8 とフィボナッチ順に混ぜる：XY16 に負ける。</b>逆回転にすると残る誤りの向きも逆になり、打ち消せる。ただしフィボナッチ順では 2 種類の個数が 1.6 対 1 なので、差の分がたまっていく。</li>
+<li><b>同じ数ずつ交互に並べる XY16 が最も良い。</b>1 組ごとに誤りが消え、たまらない。ただし XY8 は回文なので、逆回転の XY8 は XY8 の巻き戻しそのもの。逆回転が正確な逆操作だと仮定した以上、消えるのは当然で、強さは割り引いて見る必要がある。</li>
+</ul>
+<p>ずれが毎回ばらばら（標準偏差 5%）だと、144 周後の誤りはどの順番でも 32〜34% になり、XY16 でも防げない。順番で消せるのは、毎回同じように出るずれだけ。</p>
+
+<h2>位相の揺らぎ：種類ごとの誤り</h2>
+<figure><figcaption>144 周後の誤り（%）</figcaption><div class="sub">揺らぎの強さはどれも 1 周あたり 0.05 rad、各 2000 回の平均。鏡のずれはなし</div><div class="wide" id="noise"></div></figure>
+
+<h2>決まった速さの揺らぎ：順番ごとに弱点が違う</h2>
+<figure><figcaption>揺らぎの周波数と、144 周後の誤り（%）</figcaption><div class="sub">横軸は 1 周あたりの振動回数。0.25 なら 4 周で 1 往復</div><div class="multi" id="sweep"></div></figure>
+<p>交互は 0.25 の 1 か所だけに弱く、フィボナッチは弱い所がいくつかに分かれる。それでも最悪値は 43% で、交互の 47% とほとんど変わらない。ランダムは最悪でも 9% だが、平均では一番悪い。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li><b>量子ならではの効果ではない。</b>1 光子と鏡だけの計算なので、普通のレーザー光でも同じ結果になる。10 個のイオンを使った 2022 年の実験の再現でもない。</li>
+<li><b>光の損失は入れていない。</b>2 つのパルスが同じ割合で減るなら、順番の比較は変わらない。ただし 1 周で 1% 失うと、144 周後に残る光は約 24%、610 周後は約 0.2%。長い周回での差は、損失がずっと小さい装置でしか意味を持たない。</li>
+<li><b>XY16 には逆回転の鏡が要る。</b>計算では逆回転でも同じ割合だけ回しすぎるとした。実際の装置でずれ方が違えば、打ち消しは不完全になる。</li>
+</ul>
+
+<h2>続き</h2>
+<p><a href="loops.html">ループの長さと往復の実験</a>（prompt.txt の案 B）。もつれの広がりを、量子ならではの量で比べた。</p>
+<p class="sub">計算: projects/quantum-exp の sim.js、robust.js、combo.js。位相の揺らぎだけの場合は、手で解いた式と 1e-10 以内で一致することを確認した。2026-12-28</p>
+</main><div id="tip"></div>
+<script src="data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip');
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const show=(v,t)=>{tip.style.display='block';tip.textContent=t;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12)+'px';tip.style.top=v.clientY+14+'px'};
+const pc=v=>(v*100).toFixed(1)+'%';
+const S={ab:['交互 ABAB…','#257de0'],fib:['フィボナッチ','#f47230'],xy8:['XY8','#1baf7a'],rand:['ランダム','#8a5cd6'],p5:['周期 ABAAB'],keep:['何もしない'],xy16:['XY16','#4a3aa7'],fibBar:['XY8＋逆回転版をフィボナッチ順','#c2387f'],fibM:['XY8＋入れ替え版をフィボナッチ順']};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const more=(b,h,r)=>{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(h,r)+'</div>';b.append(d)};
+// 折れ線。xs = 横軸の値, ser = [[キー, 値の列]]
+function plot(box,{xs,ser,ymax,yt,xt,log,xl,dots,W=420,H=190,right=12,tx}){
+  const L=40,T=12,B=34,g=log?Math.log:x=>x,a=g(xs[0]),b=g(xs.at(-1)),X=x=>L+(g(x)-a)/(b-a)*(W-L-right),Y=y=>H-B-y/ymax*(H-T-B);
+  const s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':ser.map(q=>S[q[0]][0]).join('、')+' の誤り'});
+  for(const t of yt){el(s,'line',{x1:L,x2:W-right,y1:Y(t),y2:Y(t),stroke:'#e3ddd0'});el(s,'text',{x:L-6,y:Y(t)+4,'text-anchor':'end'},t*100+'%')}
+  for(const x of xt)el(s,'text',{x:X(x),y:H-18,'text-anchor':'middle'},x);el(s,'text',{x:W-right,y:H-3,'text-anchor':'end'},xl);
+  const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'});
+  for(const [k,v] of ser){el(s,'polyline',{points:v.map((y,i)=>X(xs[i])+','+Y(y)).join(' '),fill:'none',stroke:S[k][1],'stroke-width':2,'stroke-linejoin':'round'});
+    if(dots){v.forEach((y,i)=>el(s,'circle',{cx:X(xs[i]),cy:Y(y),r:4,fill:S[k][1],stroke:'#fffdf8','stroke-width':2}));el(s,'text',{x:W-right+8,y:Y(v.at(-1))+(dots[k]||4)},S[k][0])}}
+  const h=el(s,'rect',{x:L,y:T,width:W-L-right,height:H-T-B,fill:'transparent'});
+  h.addEventListener('pointermove',v=>{const r=s.getBoundingClientRect(),px=(v.clientX-r.left)*W/r.width;let i=0;xs.forEach((x,j)=>{if(Math.abs(X(x)-px)<Math.abs(X(xs[i])-px))i=j});
+    cur.setAttribute('x1',X(xs[i]));cur.setAttribute('x2',X(xs[i]));cur.setAttribute('visibility','visible');show(v,tx(xs[i])+'\n'+ser.map(q=>S[q[0]][0]+': '+pc(q[1][i])).join('\n'))});
+  h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')});
+}
+{const b=$('len'),Ls=[89,144,233,377,610],K=['ab','fib','xy8','rand'],g=(L,e,k)=>DATA.length[`L${L} e${e}`][k];
+ b.innerHTML='<div class="leg">'+K.map(k=>`<span><i style="background:${S[k][1]}"></i>${S[k][0]}</span>`).join('')+'</div>';
+ plot(b,{xs:Ls,ser:K.map(k=>[k,Ls.map(L=>g(L,.05,k))]),ymax:.7,yt:[0,.2,.4,.6],xt:Ls,log:1,xl:'周回数',W:640,H:290,right:96,tx:x=>`約 ${x} 周`,dots:{ab:-2,rand:14,xy8:-3,fib:9}});
+ const A=['ab','fib','xy8','p5','rand'];more(b,['ずれ','周回数',...A.map(k=>S[k][0])],[.01,.02,.05].flatMap(e=>Ls.map(L=>[e*100+'%',L,...A.map(k=>(g(L,e,k)*100).toFixed(2)+'%')])))}
+{const b=$('combo'),Ls=[144,384,608,1600,2560],K=['xy8','fib','fibBar','xy16'],g=(L,e,k)=>DATA.combo[`e${e} L${L}`][k];
+ b.innerHTML='<div class="leg">'+K.map(k=>`<span><i style="background:${S[k][1]}"></i>${S[k][0]}</span>`).join('')+'</div>';
+ plot(b,{xs:Ls,ser:K.map(k=>[k,Ls.map(L=>g(L,.05,k))]),ymax:.45,yt:[0,.1,.2,.3,.4],xt:Ls,log:1,xl:'周回数',W:640,H:290,right:185,tx:x=>`約 ${x} 周`,dots:{xy8:4,fibBar:-12,fib:1,xy16:4}});
+ const A=['xy8','fibM','fib','fibBar','xy16'];more(b,['ずれ','周回数',...A.map(k=>S[k][0])],[.02,.05,.1].flatMap(e=>Ls.map(L=>[e*100+'%',L,...A.map(k=>(g(L,e,k)*100).toFixed(2)+'%')])))}
+{const K=['keep','ab','p5','fib','rand'];$('noise').innerHTML=table(['揺らぎの種類',...K.map(k=>S[k][0])],[['slow','ずっと同じずれ'],['pink','ゆっくりほど強い（1/f）'],['white','毎周ばらばら']].map(([n,t])=>[t,...K.map(k=>pc(1-DATA.noise[n][k]))]))}
+{const b=$('sweep'),f=DATA.sweep.f;for(const k of ['ab','fib','rand']){const d=document.createElement('div');d.innerHTML=`<h3>${S[k][0]}</h3>`;b.append(d);plot(d,{xs:f,ser:[[k,DATA.sweep[k]]],ymax:.5,yt:[0,.25,.5],xt:[0,.1,.2,.3,.4,.5],xl:'周波数',tx:x=>'周波数 '+x})}
+ const d=document.createElement('div');b.append(d);const m=k=>{const a=DATA.sweep[k],w=Math.max(...a);return [S[k][0],pc(a.reduce((x,y)=>x+y)/a.length),pc(w),f[a.indexOf(w)]]};d.innerHTML='<h3>まとめ</h3>'+table(['順番','平均','最悪','最悪の周波数'],['ab','p5','fib','rand'].map(m))}
+</script></html>

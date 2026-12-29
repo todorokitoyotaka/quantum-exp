@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>道をふさぐと光はどこへ行くか</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;vertical-align:top;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto;margin-bottom:14px}.wide td:first-child{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / 道をふさぐと光はどこへ行くか</div>
+<h1>一番通りそうな道をふさぐと、光はどこへ行くか</h1>
+<p>「通りそうな道に壁を置くと、それを避けるように出てくるのか。それを使ってテレポーテーションできるのか」という問いを、3 つの計算で調べ、そのあとで先行研究と照らし合わせた。すべて手元の計算で、実機の実験ではない。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>壁を置くと、本当に増える出口がある。ただし増分の合計は 1/3 が上限。</b>経路の数にも回路の作りにもよらない。光が壁を察知して避けるのではなく、打ち消し合いの相手が消えるために増える。</li>
+<li><b>「何回に分けて壁へ漏らすか」は、目的で 10 倍変わる。</b>1 周の損失が 1% のとき、1 回で成功させたいなら 16 回、壁に当てたくないなら 160 回。ただし 160 回は、壁がないときの位相の乱れに弱い。</li>
+<li><b>状態は送れるが、損失にとても弱い。</b>「何も通らない」方式で古典の限界を超えるには、1 周の損失を約 0.04% 以下にする必要がある。しかも、何も通らない方式の方が、外へ漏れる情報は多かった。</li>
+</ol>
+
+<h2>実験 9. 壁で増える出口</h2>
+<p>半透明の鏡を格子に並べ、40 段通した。20 段目で一番確率の高い場所に、光を吸収する壁を置く。</p>
+<figure><figcaption>出口ごとの確率。壁なしと壁あり</figcaption><div class="leg" id="l1"></div><div class="multi"><div><h3>干渉あり（量子）</h3><div id="w1"></div></div><div><h3>干渉なし（確率の足し算）</h3><div id="w2"></div></div></div><p class="sub" id="wn"></p></figure>
+<p>干渉がなければ、壁で増える出口は 1 つもない。干渉があると、壁を通る道と打ち消し合っていた出口が明るくなる。無作為に作った回路でも同じだった。</p>
+<div class="wide" id="t1"></div>
+<figure><figcaption>壁に当たる確率と、増分の合計</figcaption><div class="sub">曲線が上限 (−p + √(4p − 3p²)) / 2。点は無作為な回路（各 120 個）。壁に当たる確率がちょうど 1/3 のとき、上限が最大の 1/3 になる</div><div class="leg" id="l2"></div><div id="b1"></div></figure>
+<p>上限 1/3 は Lean 4 でも証明した（<a href="Proofs.lean.txt">Proofs.lean</a> の wall_gain）。物理からその式を導くところと、上の曲線そのものは手計算で、曲線は計算でも破られないことを確かめた。</p>
+
+<h2>実験 10. 何回に分けて漏らすのがよいか</h2>
+<p>光を手元の道に置き、壁のある道へ少しずつ N 回漏らす。壁があれば光は手元に残り、なければ N 回で向こうへ移りきる。損失がなければ回数は多いほどよく、10 回で 78%、100 回で 98% が壁に当たらずに残る。損失があると話が変わる。</p>
+<figure><figcaption>回数と成績（壁がある場合）</figcaption><div class="leg" id="l3"></div><div class="multi"><div><h3>1 回の試行で、壁に当たらず届く割合</h3><div id="z1"></div></div><div><h3>結論が出るまでやり直したとき、壁に当てて終わる割合</h3><div id="z2"></div></div></div></figure>
+<div class="wide" id="t2"></div>
+<ul>
+<li><b>1 回で成功させたいとき。</b>最適は約 π / (2√損失) 回。</li>
+<li><b>壁に当てたくないとき。</b>最適は約 1.59 / 損失 回で、当ててしまう見込みは約 3.8 × 損失。届くのは 1 回あたり約 20% なので、やり直しが前提になる。</li>
+<li><b>回数を増やすと、位相の乱れに弱くなる。</b>壁がないのに「ある」と答える割合は、1 周 0.1 rad の乱れで、16 回なら <span id="p16"></span>、160 回なら <span id="p160"></span>。壁があるときの成績は変わらない。鏡の角度がそろって 5% ずれる場合は 0.6% で、回数によらない。</li>
+<li><b>半透明の壁では、回数を増やす。</b>損失 1% のとき、壁の透過率 50% なら 35 回、90% なら 82 回が最適。届く割合は 48%、17% に下がる。</li>
+</ul>
+
+<h2>実験 11. 壁を「ある」と「ない」の重ね合わせにする</h2>
+<p>送り手ボブの量子ビットが、壁の有無を決める。受け手アリスの光子は、壁がなければ 0、あれば 1 の出口へ行く。最後にボブが自分の量子ビットを測り、結果の 1 ビットを普通の通信で伝えると、状態がアリスへ移る。2 つの方式を比べた。</p>
+<ul>
+<li><b>一重。</b>実験 10 と同じ形。壁がないときの光子は、ボブ側の道を通って届く。</li>
+<li><b>二重（入れ子）。</b>外側 M 回、内側 N 回。ボブ側へ出た光子は捨てるので、届いた光子はどちらの場合もボブ側から来たものではない。カウンターポーテーションの元になった方式と同じ構造。</li>
+</ul>
+<figure><figcaption>1 周の損失と、送った状態の忠実度</figcaption><div class="sub">損失ごとに最もよい回数を選んだ。届かなかった分は 0 点と数える。破線は、測って作り直すだけで届く古典の限界 2/3</div><div class="leg" id="l4"></div><div id="c1"></div></figure>
+<div class="wide" id="t3"></div>
+<p>2/3 を超えられる損失は、一重で約 3.5% まで、二重で約 0.04% まで。<b>届いた光子だけを見れば、忠実度はどれも約 97% 以上</b>で、問題は質ではなく届く割合にある。なお、光子を 1 回そのまま送れば失うのは 1 回分の損失だけなので、この方式に効率の利点はない。</p>
+<h3>「何も通っていない」と言えるか</h3>
+<p>二重の方式で、壁がない場合を 3 つの物差しで測った（損失なし）。壁がある場合、ボブ側に入った光は必ず吸収されるので、届いた光子の痕跡はどの物差しでも 0 になる。</p>
+<div class="wide" id="t4"></div>
+<ul>
+<li><b>届いた光子が、ボブ側の出口から来たか。</b>来ていない。この意味では「通っていない」。</li>
+<li><b>通るたびに別々の目印を置いたら、どれだけ痕跡が残るか</b>（1 回通った光子なら 1）。1 より小さい。外側の回数を増やすと減り、内側の回数を増やすと増える。</li>
+<li><b>同じ目印を使い続けたら。</b>各回の影響が足し合わさり、1 回通った光子の数十倍から数千倍になる。この意味では「通っていない」とは言えない。</li>
+</ul>
+<p><b>もう 1 つ、外に漏れる情報も測った。</b>失われた光子は、壁に当たったか、捨てられたかで行き先が違う。そこから外の世界が知る「壁があったか」の量は、同じ損失なら二重の方が多い（1 が最大）。</p>
+<div class="wide" id="t5"></div>
+<p>二重の方が多く光子を失い、その失い方が壁の有無で違うため。</p>
+
+<h2>先行研究との照合</h2>
+<p>実験が終わってから調べた。<b>実験 10 の「1.59 / 損失」は、すでに発表されていた。</b></p>
+<div class="wide"><table><tr><th>結果</th><th>先行研究</th><th>位置づけ</th></tr>
+<tr><td>9. 壁で増える出口</td><td>現象は 1993 年の Elitzur・Vaidman の無相互作用測定。<a href="https://arxiv.org/abs/1003.4437">Fritz 2010</a> は、途中の測定が状態の移る確率をどこまで上げるかを証明した（失敗の確率を最大で半分にできる）。<a href="https://arxiv.org/abs/1909.09259">Hofmann 2021</a> は、道をふさぐ効果を「1 次で増え、2 次で減る」と説明しており、ここでの式の形と似ている</td><td>現象は既知。Fritz は測定後の光をすべて数えるのに対し、ここでは壁が光を吸収する。<b>この場合の 1/3 は見つけられなかった</b>が、導き方は初等的で、知られている可能性は高い</td></tr>
+<tr><td>10. 損失と回数</td><td><a href="https://arxiv.org/abs/quant-ph/9909083">Kwiat ほか 1999</a> は、損失があると効率に頂点ができ、その先は 0 へ下がることを実験で示した。<a href="https://arxiv.org/abs/2607.25699">Wildfeuer 2026</a> は、最適が 1.5936 / 損失 回であることを導いた。損失 1% で 160 回、0.1% で 1594 回という値も一致する</td><td><b>当てにくさの最適は既知。</b>独立に同じ値が出たので、計算の検算になった。1 回で成功させる場合の √ の式は、そのままの形では見つけられなかったが、導くのは簡単</td></tr>
+<tr><td>10. 半透明の壁</td><td><a href="https://arxiv.org/abs/1409.0044">Thomas ほか 2014</a>。電子顕微鏡で試料の傷みを減らす目的で、回数の調整まで調べている</td><td>既知</td></tr>
+<tr><td>11. 状態を送る</td><td><a href="https://arxiv.org/abs/1206.2042">Salih ほか 2013</a> が古典の 1 ビット、<a href="https://arxiv.org/abs/1807.06586">Salih 2022</a> が量子状態。後者は、わざと光を弱めて損失のかたよりをそろえると、届いた分の忠実度が理想では 1 になると示した。届く割合は、外側 2・内側 3 回で 0.1%、外側 20・内側 75 回で 50% 超（部品の誤りの仮定つき）</td><td>既知。「届いたものの質は高いが、届く割合が低い」という傾向も同じ</td></tr>
+<tr><td>11. 弱い痕跡</td><td><a href="https://arxiv.org/abs/1805.10634">Aharonov・Vaidman 2019</a> は、元の方式の痕跡が、光子が 1 回通ったときより大きいと指摘し、干渉計を 2 つずつ重ねて 1 次の痕跡を消す修正を示した。<a href="https://arxiv.org/abs/2509.01074">Xing ほか 2025</a> は、痕跡を残さない方式を光チップで実験し、古典の 0 と 1 を 74% と 85% の割合で送った</td><td>既知。「同じ目印」の物差しが、この指摘に対応する。ここで計算したのは<b>修正前の方式</b></td></tr>
+<tr><td>11. 外に漏れる情報</td><td>痕跡や盗聴の議論は多いが、一重と二重で比べたものは、調べた範囲では見つけられなかった</td><td>未確認。新しいとは主張しない</td></tr></table></div>
+<p>量子状態を送る方は、調べた範囲では<b>実証の報告が見つからなかった</b>。実験されているのは古典のデータまで。</p>
+
+<h2>予想が外れたところ</h2>
+<ul>
+<li>「何も通らない」方式の方が、外に漏れる情報も少ない → 逆に多かった。</li>
+<li>壁に当てたくなければ回数は多いほどよい → 損失があると最適な回数があり、さらに位相の乱れがそれを制限する。</li>
+<li>壁を出す順番をフィボナッチにすると効くかもしれない → 予備計算で周期とほぼ同じだったので外した。</li>
+</ul>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>「何も通っていないか」の論争に決着はつけていない。物差しによって答えが変わることを数値で示しただけ。</li>
+<li>実験 9 と 10 は、普通のレーザー光の強さでも同じ割合になる。量子ならではなのは、1 個の光子が「当たるか、届くか」のどちらかになる点。</li>
+<li>損失はどの道も同じと仮定した。壁の量子ビット自体の乱れと、壁の動作ミスは入れていない。</li>
+<li>文献は検索と arXiv の原稿による。Fritz、Kwiat、Wildfeuer、Salih、Aharonov・Vaidman は原文の関係する箇所を、Thomas と Xing は要旨を中心に読んだ。Hofmann は検索の要約だけで確認した。Wildfeuer 2026 はその後、査読を経て Phys. Rev. A 114, 052437 に載った（読んだのは arXiv の原稿）。</li>
+</ul>
+
+<h2>次に試すなら</h2>
+<ol>
+<li>（実施済み）Aharonov・Vaidman の修正版を同じ計算に入れ、痕跡が消える代わりに、外へ漏れる情報と損失がどう変わるかを見る → <a href="trace.html">実験 13</a></li>
+<li>（実施済み）位相の乱れと損失の両方があるときの、最適な回数を式にする → <a href="jitter.html">実験 14</a></li>
+<li>（実施済み）壁がないのに「ある」と出る誤判定を逆に使う → <a href="weave.html">実験 12</a></li>
+</ol>
+<p class="sub">計算: projects/quantum-exp の block.js、zeno.js、carry.js（それぞれ --test で既知の式と照合）。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="avoid-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),C=['#257de0','#f47230','#1baf7a','#8a5cd6','#8a8578'];
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=(p,d=1)=>(Math.abs(p)*100).toFixed(d)+'%',ls=e=>+(e*100).toPrecision(3)+'%',leg=(id,a)=>$(id).innerHTML=a.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// S: [{n 名前, c 色, p [[x,y]], dash}]。lx = 横軸を対数に
+function plot(box,S,{H=240,x0,x1,y1,lx,xt,yt,xl,dots=[],ref,fx=String,fy=pc}){const W=Math.max(290,Math.min(860,box.clientWidth||400)),l=42,r=20,T=12,B=38,g=v=>lx?Math.log(v):v,X=v=>l+(g(v)-g(x0))/(g(x1)-g(x0))*(W-l-r),Y=v=>H-B-v/y1*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of yt){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},+(v*100).toFixed(1)+'%')}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-20,'text-anchor':'middle'},fx(v));el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ if(ref)el(s,'line',{x1:l,x2:W-r,y1:Y(ref),y2:Y(ref),stroke:'#161616','stroke-dasharray':'5 4'});
+ for(const [x,y,c] of dots)el(s,'circle',{cx:X(x),cy:Y(y),r:2.2,fill:c,opacity:.55});
+ for(const q of S)el(s,'polyline',{points:q.p.map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',stroke:q.c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-dasharray':q.dash||'none'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'}),K=S[0].p;
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,i)=>{if(Math.abs(X(q[0])-px)<Math.abs(X(K[j][0])-px))j=i});const x=X(K[j][0]);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=xl+' '+fx(K[j][0])+'\n'+S.map(q=>`${q.n}: ${fy(q.p[j][1])}`).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+const {block:A,zeno:Z,carry:K}=DATA;
+leg('l1',[['壁なし',C[4]],['壁あり',C[0]]]);
+[['w1',A.walk.quantum],['w2',A.walk.classical]].forEach(([id,w])=>{const f=a=>w.x.map((x,i)=>[x,a[i]]).filter(([x])=>x%2===0&&Math.abs(x)<=40);plot($(id),[{n:'壁なし',c:C[4],p:f(w.free)},{n:'壁あり',c:C[0],p:f(w.wall)}],{x0:-40,x1:40,y1:.18,xt:[-40,-20,0,20,40],yt:[0,.05,.1,.15],xl:'出口の位置'})});
+{const q=A.walk.quantum,c=A.walk.classical;$('wn').textContent=`干渉ありの壁は位置 ${q.hit}（当たる確率 ${pc(q.abs)}）、増分の合計は ${pc(q.gain)}。干渉なしの壁は位置 ${c.hit}（${pc(c.abs)}）、増えた出口はない。`}
+$('t1').innerHTML=table(['経路の数','壁に当たる確率','増えた出口の割合','増分の合計（平均）','増分の合計（最大）','干渉なしで増えた出口'],A.stat.map(s=>[s.M,pc(s.p),pc(s.up),pc(s.sum),pc(s.max),s.cUp]))+`<div class="sub">壁は一番確率の高い道に置いた。各 ${A.N} 回路</div>`;
+const Ms=A.stat.map(s=>s.M);leg('l2',[['上限','#161616'],...Ms.map((m,i)=>[m+' 経路',C[i]])]);
+plot($('b1'),[{n:'上限',c:'#161616',p:A.curve}],{H:300,x0:0,x1:1,y1:.36,xt:[0,.25,.5,.75,1],yt:[0,.1,.2,.3],xl:'壁に当たる確率',fx:v=>Math.round(v*100)+'%',dots:A.dots.map(([m,x,y])=>[x,y,C[Ms.indexOf(m)]])});
+const es=Object.keys(Z.curves).sort((a,b)=>a-b);leg('l3',es.map((e,i)=>['1 周の損失 '+ls(+e),C[i]]));
+for(const [id,j] of [['z1',1],['z2',2]])plot($(id),es.map((e,i)=>({n:'損失 '+ls(+e),c:C[i],p:Z.curves[e].map(q=>[q[0],q[j]])})),{x0:2,x1:2000,lx:1,y1:1,xt:[2,10,100,1000],yt:[0,.25,.5,.75,1],xl:'回数 N'});
+$('t2').innerHTML=table(['1 周の損失','1 回で成功しやすい回数','届く割合','壁に当てて終わる割合','壁に当てにくい回数','届く割合','壁に当てて終わる割合'],Z.opt.map(q=>[ls(q.e),q.N1,pc(q.S1),pc(q.dose1),q.N2,pc(q.S2),pc(q.dose2,2)]));
+const ph=N=>pc(Z.noise.find(q=>q.name==='ph'&&q.k===.1&&q.N===N).absent);$('p16').textContent=ph(16);$('p160').textContent=ph(160);
+const kn={chain:'一重',nest:'二重'},B=k=>K.best.filter(q=>q.kind===k&&q.e>0);leg('l4',[['一重',C[0]],['二重（何も通らない）',C[1]]]);
+plot($('c1'),['chain','nest'].map((k,i)=>({n:kn[k],c:C[i],p:B(k).map(q=>[q.e,q.F])})),{x0:1e-5,x1:.03,lx:1,y1:1,xt:[1e-5,1e-4,1e-3,1e-2],yt:[0,.25,.5,.75,1],xl:'1 周の損失',ref:2/3,fx:ls});
+$('t3').innerHTML=table(['1 周の損失','方式','回数','忠実度（届かない分は 0）','届く割合','届いた分だけの忠実度'],K.best.filter(q=>q.e>0).map(q=>[ls(q.e),kn[q.kind],q.kind==='nest'?`外 ${q.M} × 内 ${q.N}`:q.N,pc(q.F),pc(q.P),pc(q.Fc,2)]));
+const big=v=>v>=100?Math.round(v).toLocaleString():+v.toPrecision(2);
+$('t4').innerHTML=table(['外側 × 内側','ボブ側へ出て捨てられる割合','痕跡（別々の目印）','痕跡（同じ目印）'],K.trace.filter(q=>q.kind==='nest').map(q=>[`${q.M} × ${q.N}`,pc(q.lost0),big(q.weak0),big(q.coh0**2)]));
+$('t5').innerHTML=table(['1 周の損失','一重: 外に漏れる情報（ビット）','二重: 外に漏れる情報（ビット）'],[1e-4,1e-3,.01].map(e=>[ls(e),...['chain','nest'].map(k=>K.fixed.find(q=>q.e===e&&q.kind===k).bits.toFixed(3))]))+'<div class="sub">回数は、それぞれの方式で忠実度が最もよい値</div>';
+</script></html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>情報の行き先</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}h3 a{font-size:13px;margin-left:8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+td:first-child{white-space:nowrap}#ev td{white-space:nowrap}
+.ctl{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:10px 0}.ctl button{font:inherit;font-size:14px;padding:5px 14px;border:1px solid #b9b2a3;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}.ctl button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.ctl input{flex:1 1 220px;accent-color:#257de0;min-height:28px}
+.now{font-weight:600;margin:6px 0 2px}.say{min-height:3.4em;margin:0 0 8px;color:var(--sub);font-size:14px}
+.row{display:grid;grid-template-columns:5.2em repeat(5,1fr);gap:6px;align-items:center;margin:8px 0;font-size:13px}.ball{position:relative;width:min(100%,62px);aspect-ratio:1;margin:auto;border-radius:50%;border:2px solid;overflow:hidden;background:#fff}.ball i{position:absolute;left:0;right:0;bottom:0;opacity:.45}.ball b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:26px;border-radius:5px;overflow:hidden;background:#eee7d9;margin:12px 0 4px}.bar div{overflow:hidden}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / 情報の行き先</div>
+<h1>潰した情報は、どこへ行くのか</h1>
+<p>秘密を 1 つ光に載せ、鏡の透過率を下げて外へ捨てる。そのあいだ、情報がどこにあるかを 1 コマずつ追った。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>情報は減らない。場所が変わるだけ。</b>手元と外を足すと、どの瞬間もちょうど 2 になる（壁に残った痕跡も外に数える）。</li>
+<li><b>ちょうど半分漏れたところで、手元と外が入れ替わる。</b></li>
+<li><b>外の光を受け止めて逆回しすれば、完全に戻る。</b>外の光が壁に当たって痕跡を残すと、半分しか戻らない。</li>
+</ol>
+<p class="sub">数字の読み方: 2 は「秘密を完全に取り出せる」、0 は「何も分からない」。1 は「0 か 1 かは分かるが、量子の重ね合わせは戻せない」ときによく出る値。</p>
+
+<h2>コマ送りで見る</h2>
+<figure><div class="ctl"><button id="pa" aria-pressed="true">外の光を受け止める</button><button id="pb" aria-pressed="false">外の光が壁に当たる</button></div>
+<div class="ctl"><button id="play">再生</button><input id="sl" type="range" min="0" value="0" aria-label="コマ"><span id="no" class="sub"></span></div>
+<div class="now" id="now"></div><p class="say" id="say"></p>
+<div class="row" id="rb"></div><div class="row" id="re"></div>
+<div class="sub">丸の中は、その 1 個だけを見て分かる情報の量</div>
+<div class="bar" id="bar"></div><div class="leg" id="bl"></div>
+<div id="tl"></div></figure>
+<h3>見どころ</h3>
+<ul>
+<li><b>広げる（1〜10 コマ）。</b>写していくと、どの光にも 1 ずつ見える。絡めると、<b>どの 1 個を見ても 0</b> になる。それでも全体では 2 のまま。情報が 1 個ずつの中ではなく、光どうしの関係の中へ移った。</li>
+<li><b>漏らす（11〜30 コマ）。</b>手元が減った分だけ、外が増える。</li>
+<li><b>戻す（36 コマから）。</b>受け止めた場合は、映像の逆再生のように 1 番へ集まる。壁に当たった場合は、途中で手元も外もほぼ 0 になる。このとき情報は、周りに残った痕跡との関係の中にある。</li>
+</ul>
+
+<h2>広げておくと、少し漏れても減りにくい</h2>
+<figure><figcaption>透過率を下げたとき、情報はどこにあるか</figcaption><div class="sub">右へ行くほど多く漏れる。実線は 5 個に広げた場合、破線は 1 個のまま</div><div class="leg"><span><i style="background:#257de0"></i>手元</span><span><i style="background:#f47230"></i>外</span></div><div id="c1"></div></figure>
+<p>1 割漏れたとき、1 個のままだと手元は <b id="n1"></b>、5 個に広げると <b id="n5"></b>。ただし半分を超えると、広げた方が早く失う。<b>広げることは、情報を増やすのではなく、漏れに耐える範囲を半分の手前まで伸ばすこと</b>にあたる。</p>
+<figure><figcaption>さらに広げると、坂が崖になる</figcaption><div class="sub">光が 1 個ずつ、ある確率でまるごと消える場合の、手元に残る情報の平均</div><div class="leg" id="l2"></div><div id="c2"></div></figure>
+<p>5 個のうちどの 2 個が消えても、手元には 2 が全部残る。3 個消えると、どの 3 個でも 0 になる。5 個の 1 つずつをまた 5 個に広げていくと、半分の手前まではほぼ無傷で、半分を境に一気に失うようになる。これが誤り訂正の仕組みにあたる。</p>
+
+<h2>潰し方ごとの行き先</h2>
+<div class="wide" id="t1"></div>
+<p>設定が分からないまま混ぜると、<b>手元にも記録にも情報がない。両方そろうと全部ある。</b>暗号と鍵の関係と同じになる。測った場合は、「0 か 1 か」はいくらでも写しが取れるが、重ね合わせまで戻すには、残った写しを 1 つ残らず集める必要がある。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>ここで「合計が 2」なのは、外まで含めた全体が量子力学の法則で動くと仮定したから。計算で確かめたのは、その仮定のもとでの移り方で、現実に情報が消えないことの証明ではない。</li>
+<li>壁は、光が当たった場所を覚えるだけの単純なものにした。本物の壁では、痕跡は膨大な数の原子へ広がり、集めるのは事実上不可能。</li>
+<li>どれも理論では知られていること（情報が隠れて消えることはないという「no-hiding 定理」、5 個の光で守る符号）。新しい発見ではなく、目で見えるようにしたもの。</li>
+</ul>
+<p class="sub">計算: projects/quantum-exp/where.js。秘密ともつれた控えを 1 個用意し、控えとの相互情報量を測った。最大 16 量子ビットをそのまま計算し、近似はしていない。2026-12-28</p>
+</main><div id="tip"></div>
+<script src="where-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),IN='#257de0',OUT='#f47230';
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>',n2=v=>Math.abs(v).toFixed(2);
+// 折れ線。S: [{color,dash,y:[...]}]、X は 0..n-1
+function plot(box,S,{H=230,xt,xl,tipf,pick,marks=[]}){const W=Math.max(290,Math.min(860,box.clientWidth||860)),l=30,r=12,T=22,B=38,n=S[0].y.length,X=i=>l+i/(n-1)*(W-l-r),Y=v=>H-B-v/2*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of [0,1,2]){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-8,y:Y(v)+4,'text-anchor':'end'},v)}
+ for(const [i,t,a] of marks){el(s,'line',{x1:X(i),x2:X(i),y1:T-6,y2:H-B,stroke:'#cfc7b6'});el(s,'text',{x:X(i)+4,y:T-8},t)}
+ for(const [i,t] of xt)el(s,'text',{x:X(i),y:H-20,'text-anchor':i===0?'start':i===n-1?'end':'middle'},t);el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ for(const q of S)el(s,'polyline',{points:q.y.map((v,i)=>X(i)+','+Y(v)).join(' '),fill:'none',stroke:q.color,'stroke-width':q.w||2.5,'stroke-dasharray':q.dash||'none','stroke-linejoin':'round'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#161616','stroke-width':1.5,visibility:'hidden'}),h=el(s,'rect',{x:l,y:0,width:W-l-r,height:H-B,fill:'transparent'}),at=v=>{const b=s.getBoundingClientRect();return Math.max(0,Math.min(n-1,Math.round(((v.clientX-b.left)*W/b.width-l)/(W-l-r)*(n-1))))},go=i=>{cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible')};
+ h.addEventListener('pointermove',v=>{const i=at(v);if(!pick)go(i);tip.style.display='block';tip.textContent=tipf(i);tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';if(!pick)cur.setAttribute('visibility','hidden')});if(pick){h.style.cursor='pointer';h.addEventListener('click',v=>pick(at(v)))}return go}
+const SAY={はじめ:()=>'秘密は 1 番の光に全部入っている。',広げる:q=>q.b.some(v=>v>.5)?'同じ値を写した光には、それぞれ 1（0 か 1 か）が見える。重ね合わせの情報は、写した全員の関係の中にある。':'どの 1 個を見ても、もう何も分からない。それでも 5 個そろえば全部ある。',漏らす:q=>q.t>.5?'鏡を少しずつ素通しでなくしている。漏れた分が外へ移る。':q.t===.5?'ちょうど半分。手元と外が同じ量を持っている。':q.t>0?'外の方が多く持っている。もう手元の光だけでは、完全には戻せない。':'手元は空になった。情報は全部、外の 5 個にある。',外で待つ:()=>'外の光に誰も触れていない。情報は外にそろったまま。',壁に当たる:()=>'壁が「どこに光が当たったか」を覚えていく。情報は外の光と、壁の痕跡とに分かれる。',逆回しで戻す:q=>path==='catch'?'漏らしたときの鏡を逆順に動かしている。外から手元へ戻っていく。':'同じ逆回しをしても、手元にはなかなか戻らない。足りない分は、壁の痕跡との関係の中にある。',まとめ直す:(q,e)=>path==='catch'?(e?'1 番に全部戻った。はじめとまったく同じ状態。':'広げた手順を逆にたどり、1 番へ集めている。'):(e?'戻ったのは 1 だけ。「0 か 1 か」の情報は残ったが、重ね合わせは戻らない。':'逆にたどっても、1 より増えない。')};
+let path='catch',k=0,go,timer;const A=()=>DATA[path].steps;
+function show(i){k=i;const q=A()[i],rest=Math.max(0,2-q.in-q.out);$('sl').value=i;$('no').textContent=`${i} / ${A().length-1}`;$('now').textContent=`${q.phase}: ${q.label}`;$('say').textContent=SAY[q.phase](q,i===A().length-1);
+ const balls=(id,t,v,c)=>{$(id).innerHTML=`<span>${t}</span>`+v.map((x,j)=>`<div class="ball" style="border-color:${c}"><i style="height:${Math.abs(x)*50}%;background:${c}"></i><b>${n2(x)}</b></div>`).join('')};balls('rb','手元',q.b,IN);balls('re','外の光',q.e,OUT);
+ $('bar').innerHTML=[[q.in,IN],[q.out,OUT],[rest,'#8a8578']].map(([v,c])=>`<div style="width:${v*50}%;background:${c}"></div>`).join('');
+ $('bl').innerHTML=[['手元 5 個そろえて',q.in,IN],['外の 5 個そろえて',q.out,OUT],...(path==='heat'?[['痕跡との関係の中',rest,'#8a8578']]:[])].map(([t,v,c])=>`<span><i style="background:${c}"></i>${t} ${n2(v)}</span>`).join('');go(i)}
+function load(p){path=p;$('pa').setAttribute('aria-pressed',p==='catch');$('pb').setAttribute('aria-pressed',p==='heat');const a=A();$('sl').max=a.length-1;$('tl').innerHTML='';const S=[{color:IN,y:a.map(q=>q.in)},{color:OUT,y:a.map(q=>q.out)}];if(p==='heat')S.push({color:'#8a8578',dash:'5 4',y:a.map(q=>Math.max(0,2-q.in-q.out))});
+ go=plot($('tl'),S,{xt:[[0,'0'],[10,'10'],[30,'30'],[35,'35'],[55,'55'],[65,'65']],xl:'コマ（押すと飛ぶ）',marks:[[0,'広げる'],[10,'漏らす'],[30,p==='heat'?'壁':'待つ'],[35,'逆回しで戻す'],[55,'まとめ直す']],tipf:i=>`${i} コマ ${a[i].phase}\n手元 ${n2(a[i].in)}　外 ${n2(a[i].out)}`,pick:i=>{stop();show(i)}});show(k)}
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='再生'};
+$('play').onclick=()=>{if(timer)return stop();if(k>=A().length-1)show(0);$('play').textContent='止める';timer=setInterval(()=>{if(k>=A().length-1)return stop();show(k+1)},450)};
+$('sl').oninput=e=>{stop();show(+e.target.value)};$('pa').onclick=()=>load('catch');$('pb').onclick=()=>load('heat');
+{const m=location.hash.match(/(catch|heat)-(\d+)/);if(m){path=m[1];k=Math.min(65,+m[2])}load(path)}
+const P=[...DATA.plain].reverse(),Q=[...DATA.spread].reverse(),px=[[0,'100%'],[10,'75%'],[20,'50%'],[30,'25%'],[40,'0%']];
+plot($('c1'),[{color:IN,y:Q.map(q=>q.in)},{color:OUT,y:Q.map(q=>q.out)},{color:IN,dash:'6 4',w:1.8,y:P.map(q=>q.in)},{color:OUT,dash:'6 4',w:1.8,y:P.map(q=>q.out)}],{H:280,xt:px,xl:'鏡の透過率',tipf:i=>`透過率 ${(P[i].t*100).toFixed(0)}%\n5 個に広げた: 手元 ${n2(Q[i].in)}　外 ${n2(Q[i].out)}\n1 個のまま: 手元 ${n2(P[i].in)}　外 ${n2(P[i].out)}`});
+const at=(D,t)=>D.find(q=>Math.abs(q.t-t)<1e-9);$('n1').textContent=n2(at(DATA.plain,.9).in);$('n5').textContent=n2(at(DATA.spread,.9).in);
+const C=['#a9c8f0','#6fa5e6','#257de0','#1a5aa6','#0f3767'],N=DATA.nest;$('l2').innerHTML=N.map((q,i)=>`<span><i style="background:${C[i]}"></i>${q.n} 個</span>`).join('');
+plot($('c2'),N.map((q,i)=>({color:C[i],y:[...q.y].reverse()})),{H:280,xt:[[0,'0%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']],xl:'光 1 個が消える確率',tipf:i=>`消える確率 ${i}%\n`+N.map(q=>`${q.n} 個: ${n2(q.y[100-i])}`).join('\n')});
+$('t1').innerHTML=table(['潰し方','どこに、どれだけあるか（最大 2）'],DATA.ways.map(w=>[w.way,w.parts.map(p=>`${p[0]} <b>${n2(p[1])}</b>`).join('<br>')]));
+{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(['透過率','1 個のまま: 手元','外','5 個に広げる: 手元','外'],P.map((p,i)=>[(p.t*100).toFixed(0)+'%',n2(p.in),n2(p.out),n2(Q[i].in),n2(Q[i].out)]).filter((_,i)=>i%4===0))+'</div>';$('c1').after(d)}
+</script></html>

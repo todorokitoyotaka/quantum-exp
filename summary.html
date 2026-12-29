@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>量子ループの実験まとめ</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}h3 a{font-size:13px;margin-left:8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+td:first-child{white-space:nowrap}#ev td{white-space:nowrap}</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / 量子ループの実験まとめ</div>
+<h1>「過去の自分ともつれる」から始めて、いつ直すかにたどり着くまで</h1>
+<p>「自分自身と時間でもつれる量子コンピュータはあるのか」という問いから、光をループで回す回路などを 16 の計算で調べた。すべて手元の計算で、実機の実験ではない。</p>
+
+<h2>全体を通して分かったこと</h2>
+<ol>
+<li><b>誤りを消すのは、不規則さではなく対称性。</b>鏡のずれに対してフィボナッチ順は交互より強かったが、行って戻る順番（XY8）は約 400 周までならさらに強く、逆回転を同じ数そろえる順番（XY16）は 2560 周でも崩れなかった。</li>
+<li><b>過去へ折り返す線は作れるが、長くは続かない。</b>もつれが 10 dB なら 9 段で切れる。過去へ情報を送れるわけでもない。</li>
+<li><b>訂正の質が十分なら、途中で直すと長く保てる。直し方は、回数より「いつ・どれだけ信じて」が効く。</b>怪しいときだけ測り直すと、測定を 0.4% 増やすだけで失敗が 4.1% から 1.6% に減った。</li>
+<li><b>道をふさぐと光が増える出口は、本当にある。</b>増分は合計 1/3 まで。これを使って状態を送ることもできるが、損失にとても弱い。</li>
+</ol>
+
+<h2>16 の実験</h2>
+<h3>1. 鏡を切り替える順番 <a href="./">詳しく</a></h3>
+<p>1 個の光子を 2 つのパルスに分けて回し、鏡 A と位相反転 B の順番を変えた。フィボナッチ順は位相の揺らぎには特に効かず、毎回同じだけ回しすぎる鏡のずれには交互より強かった（約 230 周、5% のずれで誤り 2.4% 対 33%）。ただし XY8 は 1.3%。</p>
+<h3>2. ループの長さと往復 <a href="loops.html">詳しく</a></h3>
+<p>長さ 1, 2, 3, 5, 8 が 1, 2, 4, 8 よりもつれを広げた分は、長さの合計で説明できた。ループの順を逆にして往復しても、同じ向きに 2 回通すのと変わらず、損失が数 % を超えると片道に負けた。</p>
+<h3>3. ジグザグとグレイコード <a href="zigzag.html">詳しく</a></h3>
+<p>もつれを作る操作とそのダガーをつなぐと、線は一度過去へ折り返す。測って補正しながらつなぐと 10 dB で 9 段、15 dB で 31 段まで。値の番号付けをグレイコードにすると、隣へずれたとき巻き込まれるビットが 2 進より 3〜4 割減る。実験 1 の ABAB は、2 ビットのグレイコードの一周だった。</p>
+<h3>4. 訂正の間隔 <a href="interval.html">詳しく</a></h3>
+<p>訂正にも雑音があると、毎段直すのが最善とは限らない。1 段の損失 0.3% なら、GKP が 12 dB で約 10 段ごと、16 dB で毎段。測定値はカルマンフィルタの割合で割り引いて直す方がよい。</p>
+<h3>5. 怪しいときだけ測り直す</h3>
+<p>GKP の測定で分かるのは、格子で割った余りだけ。余りが格子の中間に近いと、どちらへ直すべきか迷う。そこで、迷いが 2% を超えたときだけ、すぐ同じ側を測り直す（1 回につき最大 3 度）。</p>
+<figure><figcaption>測定の回数と、100 段後の失敗確率</figcaption><div class="sub">各点は間隔 1, 2, 3, 5, 10 段ごと（右ほど頻繁）。各 2 万回。どちらの軸も対数</div><div class="leg" id="leg"></div><div class="multi" id="ev-chart"></div></figure>
+<ul>
+<li><b>候補を残すだけでも良くなる。</b>「たぶんこちら」と決めつけず、両方の候補を重みつきで覚えておくと、後の測定で見分けられる。装置は同じで、計算だけの改善。</li>
+<li><b>効くのは回数ではなくタイミング。</b>同じ回数の測り直しを無作為に入れても、入れない場合と変わらないか、少し悪くなった。測るたびに反対側へ雑音が入るため。</li>
+<li><b>測り直しで見分けられるのは、割り引いて直しているから。</b>測定値どおりに直しきると、2 つの候補は格子ちょうど 1 つぶん離れ、余りの測定では何度測っても区別できない。</li>
+</ul>
+<figure><figcaption>それぞれ最も良い間隔での失敗確率</figcaption><div class="sub">± は標準誤差。「測定」は 100 段での合計回数、「無作為」は測り直しと同じ間隔・同じ回数</div><div class="wide" id="ev"></div></figure>
+
+<h3>6. どれだけ怪しければ測り直すか <a href="threshold.html">詳しく</a></h3>
+<p>実験 5 の 2% は勘で決めた値だった。測り直しの費用（反対側に入る雑音の害）を効果で割ると、よいしきい値が計算できる。4 条件とも、総当たりの最も低いあたりと合った。12 dB では約 2% のままでよく、14 dB では約 0.2%、16 dB では約 0.01%。失敗は 2% のときと比べて、14 dB で 1〜2 割、16 dB で 4 割ほど減った。</p>
+
+<h3>7. 測り方の形 <a href="adaptive.html">詳しく</a></h3>
+<p>しきい値を状況で変えても、良くならなかった。残りの損は、測り直しが反対側を傷めること自体から来る。測定に使う補助の GKP を少し「弱く読む」形にすると、12 dB で失敗が約 5% 減った（6.50% → 6.14%）。</p>
+
+<h3>8. 潰した情報の行き先 <a href="where.html">詳しく（コマ送り）</a></h3>
+<p>透過率を 0 まで下げても、情報は消えずに外へ移るだけだった。手元と外の合計は常に一定で、半分漏れたところで入れ替わる。外の光を受け止めて逆回しすれば完全に戻り、壁に当たると半分しか戻らない。</p>
+
+<h3>9. 壁で増える出口 <a href="avoid.html">詳しく（9〜11 と先行研究）</a></h3>
+<p>一番通りそうな道に壁を置くと、打ち消し合いの相手が消えて、確率の増える出口がある。増分の合計は、経路の数にも回路にもよらず 1/3 以下。干渉がなければ、増える出口はない。</p>
+<h3>10. 何回に分けて漏らすか</h3>
+<p>1 周の損失が 1% のとき、1 回で成功させたいなら 16 回、壁に当てたくないなら 160 回が最適。後者は約 1.59 / 損失 回で、2026 年に同じ式が発表されていた。</p>
+<h3>11. 壁を重ね合わせにして状態を送る</h3>
+<p>「何も通らない」方式で古典の限界を超えるには、1 周の損失を約 0.04% 以下にする必要がある。「通っていない」と言えるかは、痕跡の測り方で答えが変わった。</p>
+<h3>12. 誤判定を逆に使う <a href="weave.html">詳しく</a></h3>
+<p>毎周 π の位相は、何も吸収せずに壁と同じ「ある」になる。自分で位相を足すと意味が反転し、鍵とビット列を織り込むと「ない」の割合が cos²(π d / N) になって、ハミング距離が測れる。ただし 1 周で 1 ビットにしか触れないので、普通に比べるより照会が 28〜417 倍多く、計算の得はない。</p>
+<h3>13. 痕跡を消す代償 <a href="trace.html">詳しく</a></h3>
+<p>実験 11 の方式に、Aharonov・Vaidman の修正を入れた。理想の装置なら弱い痕跡は消えるが、許される損失は 1/4（約 0.01%）に下がり、外に漏れる情報は 1.3〜1.4 倍に増えた。鏡の角度が数 % ずれると、痕跡は戻ることがある。</p>
+<h3>14. 損失と乱れの両方があるとき <a href="jitter.html">詳しく</a></h3>
+<p>実験 10 の最適な回数を、位相の乱れ σ も入れて式にした。やり直してよいなら、σ が損失の約 2.8 倍を超えたところで乱れが主になり、最適は約 4.4 / σ 回。「ある」が数回続くまで信じないと間違いはさらに減るが、ずっと同じ向きにずれる乱れには効かない。</p>
+<h3>15. 同じ向きのずれを消せるか <a href="echo.html">詳しく</a></h3>
+<p>道を入れ替える反転は、ずれを消す代わりに光を壁に当ててしまい、使えない。鏡の位相だけを変える方法は壁の判定を壊さないが、間違いは 1〜2 割しか減らない。ずれそのものを半分にする方が効く。</p>
+<h3>16. 何に使えるか <a href="gain.html">詳しく（計算機つき）</a></h3>
+<p>傷みやすい物の「あるか、ないか」を調べるなら、損失 1%・ずれ 0.01 rad の装置で、吸収される光は約 1/10 になる（完全な壁の場合）。損失 5% では 1/3 に届かない。装置なしで使えるのは「やり直すときは条件を変える」という考え方。</p>
+
+<h2>Lean で証明したこと</h2>
+<p>式で言える部分は Lean 4 で証明した（<a href="Proofs.lean.txt">Proofs.lean</a>）。仮定を抜いた箇所（sorry）はない。</p>
+<div class="wide"><table><tr><th>実験</th><th>証明した内容</th><th>定理名</th></tr>
+<tr><td>1</td><td>ABAB は 2 ビットのグレイコードの一周で、XY8 はそれと逆順をつないだ回文</td><td>abab_gray, xy8_mirror</td></tr>
+<tr><td>1</td><td>ABAB は 1 次の誤りを消すが 2 次は残る。XY8 は両方消す</td><td>abab_second, xy8_second</td></tr>
+<tr><td>1</td><td>誤りの列が前後対称なら、どんな長さでも 2 次の誤りは消える</td><td>palindrome_second</td></tr>
+<tr><td>1</td><td>回文の順番は、各操作を逆にするだけで全体の巻き戻しになる。XY16 はずれの大きさによらず元に戻る</td><td>palindrome_echo, xy16_exact</td></tr>
+<tr><td>2</td><td>長さ d のループは、パルスの列のどの切れ目もちょうど d 回またぐ（両端の近くを除く）</td><td>crossings_exact</td></tr>
+<tr><td>3</td><td>折れ線はまっすぐな線に等しい（有限次元）。もつれが不完全なら、重みの 2 乗だけ弱まる</td><td>snake, snake_weighted</td></tr>
+<tr><td>3</td><td>もつれが切れる条件の式は、入力のもつれの強さによらず「雑音の合計が 2 以上」と同じ</td><td>breaks_iff</td></tr>
+<tr><td>3</td><td>グレイコードは隣と必ず 1 ビット違い。2 進は平均 14/8 ビット</td><td>gray_neighbor, binary_neighbor</td></tr>
+<tr><td>4</td><td>どんな割合で直しても、カルマンの割合より分散を小さくはできない</td><td>kalman_bound, kalman_unique</td></tr>
+<tr><td>5</td><td>格子 1 つぶんのずれは、余りの測定では見えない</td><td>logical_invisible</td></tr>
+<tr><td>9</td><td>壁で増える分は 1/3 以下で、ちょうど 1/3 に届く場合がある</td><td>wall_gain, wall_gain_tight</td></tr>
+<tr><td>12</td><td>位相反転だけの鎖は 1 回の回転にまとまり、鍵との照合では回転の量が（ビット数 − 2 × 食い違いの数）になる</td><td>chain_collapse, hamming_angle</td></tr></table></div>
+<p><b>証明していないこと。</b>シミュレーションの数値（失敗確率、最適な間隔、損益の境目）、フィボナッチ順の誤りが頭打ちになること、もつれの量が長さの合計に比例すること、測り直しが得になること。また、回転やもつれの物理から上の式を導く部分は手計算で、Lean の中にはない。グレイコードの位相側の値も数値計算だけ。</p>
+
+<h2>予想が外れたところ</h2>
+<ul>
+<li>XY8 をフィボナッチ順に並べれば両方の長所が取れる → 取れなかった。</li>
+<li>グレイコードは振幅側で得をする分、位相側で損をする → 両側で得だった。</li>
+<li>反対側も怪しいときは測り直しを控えた方がよい → 同時に怪しくなることがほとんどなく、効かなかった。</li>
+<li>毎段直すのが最善 → 訂正に雑音がないと仮定したときだけだった。</li>
+<li>「何も通らない」方式の方が、外に漏れる情報も少ない → 逆に多かった。</li>
+</ul>
+
+<h2>読むときの注意</h2>
+<ul>
+<li>実験 1 は普通のレーザー光でも同じ結果になる。量子ならではの量を扱うのは 2 以降。</li>
+<li>GKP 状態を作るときの失敗や、測定器の損失は入れていない。実際に必要な質は、ここでの値より高い。</li>
+<li>XY8、XY16、グレイコード、カルマンフィルタはどれも既知の手法。候補を残す推定も 2018 年に、訂正の最適な間隔も 2026 年に先行例がある。怪しいときだけ測り直す方法は、GKP の 1 モードでは同じものを見つけられなかったが、近い研究は多く、新しい発見とは主張しない（<a href="survey.html">先行研究</a>）。実験 9〜11 の照合は<a href="avoid.html">こちら</a>。</li>
+</ul>
+<p class="sub">計算と証明: projects/quantum-exp。実験 5 は event.js で、候補を 1 つに絞った場合が実験 4 の計算と一致することを確認した。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="event-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip');
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=p=>(p*100).toFixed(p<.1?2:1)+'%',ls=e=>+(e*100).toFixed(1)+'%',ev=k=>k===1?'毎段':k+' 段ごと';
+const SR=[['single','候補を 1 つに決める（実験 4）','#257de0'],['bayes','候補を残す','#f47230'],['event','候補を残し、怪しいときだけ測り直す','#1baf7a'],['random','候補を残し、無作為に測り直す','#8a5cd6']];
+const get=(D,n)=>D.filter(q=>q.name===n);
+$('leg').innerHTML=SR.map(([,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+for(const [i,y0,y1] of [[0,.05,.5],[2,.01,.5]]){const D=DATA[i],d=document.createElement('div');d.innerHTML=`<h3>1 段の損失 ${ls(D[0].eps)}、GKP ${D[0].dB} dB</h3>`;$('ev-chart').append(d);
+ const W=420,H=250,l=40,r=14,T=10,B=34,X=n=>l+Math.log(n/16)/Math.log(220/16)*(W-l-r),Y=p=>H-B-Math.log(p/y0)/Math.log(y1/y0)*(H-T-B),s=el(d,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'測定回数と失敗確率'});
+ for(const p of [.01,.02,.05,.1,.2,.5])if(p>=y0){el(s,'line',{x1:l,x2:W-r,y1:Y(p),y2:Y(p),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(p)+4,'text-anchor':'end'},p*100+'%')}
+ for(const n of [20,40,70,100,200])el(s,'text',{x:X(n),y:H-18,'text-anchor':'middle'},n);el(s,'text',{x:W-r,y:H-3,'text-anchor':'end'},'測定の回数');
+ for(const [n,t,c] of SR){const v=get(D,n);el(s,'polyline',{points:v.map(q=>X(q.n)+','+Y(q.f)).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'});
+  for(const q of v)el(s,'circle',{cx:X(q.n),cy:Y(q.f),r:4,fill:c,stroke:'#fffdf8','stroke-width':2})}
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),K=get(D,'bayes'),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'});
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,a)=>{if(Math.abs(X(q.n)-px)<Math.abs(X(K[j].n)-px))j=a});cur.setAttribute('x1',X(K[j].n));cur.setAttribute('x2',X(K[j].n));cur.setAttribute('visibility','visible');
+  tip.style.display='block';tip.textContent=ev(K[j].k)+'\n'+SR.map(([n,t])=>{const q=get(D,n)[j];return `${t}: ${pc(q.f)}（${q.n.toFixed(1)} 回）`}).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(['損失','GKP','間隔','1 つに決める','候補を残す','測り直す','無作為','測り直しの測定'],DATA.flatMap(D=>get(D,'bayes').map((q,j)=>[ls(q.eps),q.dB+' dB',ev(q.k),...SR.map(([n])=>pc(get(D,n)[j].f)),get(D,'event')[j].n.toFixed(1)])))+'</div>';$('ev-chart').after(d)}
+$('ev').innerHTML=table(['損失','GKP','候補を 1 つに','候補を残す','怪しいとき測り直す','無作為に測り直す'],DATA.map(D=>{const b=n=>get(D,n).reduce((a,q)=>q.f<a.f?q:a),f=q=>`${(q.f*100).toFixed(2)} ± ${(q.se*100).toFixed(2)}%`,g=q=>`${f(q)}<br><span class="sub">${ev(q.k)}、${q.n.toFixed(1)} 回</span>`,e=b('event');return [ls(D[0].eps),D[0].dB+' dB',g(b('single')),g(b('bayes')),g(e),g(get(D,'random').find(q=>q.k===e.k))]}));
+</script></html>

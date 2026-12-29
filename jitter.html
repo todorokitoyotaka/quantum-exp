@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>損失と乱れの両方があるとき</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;vertical-align:top;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto;margin-bottom:14px}.wide td:first-child{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / <a href="avoid.html">道をふさぐと光はどこへ行くか</a> / 損失と乱れの両方があるとき</div>
+<h1>損失と位相の乱れが両方あるとき、何回に分けるのがよいか</h1>
+<p><a href="avoid.html">実験 10</a> では、光を壁のある道へ少しずつ N 回漏らし、壁に当てずに壁の有無を当てた。損失だけなら最適な回数の式があるが、回数を増やすと位相の乱れに弱くなることも分かっていた。両方があるときの最適を式にした。すべて手元の計算で、実機の実験ではない。</p>
+<p>間違いは 2 種類ある。壁があるのに<b>光を当ててしまう</b>ことと、壁がないのに<b>「ある」と答える</b>こと。壁の有無は半々とし、両方を同じ重さで数えた。e は 1 周の損失、σ は 1 周あたりの位相の乱れ（rad）。</p>
+
+<h2>結論（実験 14）</h2>
+<ol>
+<li><b>やり直してよい場合は、わずかな乱れで最適が変わる。</b>σ が約 2.8 × e を超えると乱れの方が効き、最適は約 4.4 / σ 回になる。損失 1% なら 0.028 rad、0.1% なら 0.0028 rad が境目。</li>
+<li><b>1 回で当てる場合は、乱れはほとんど効かない。</b>乱れは「損失が σ²/16 増えた」のと同じ。損失 1% なら、0.4 rad でようやく同じ大きさになる。</li>
+<li><b>「ある」が何回か続くまで信じないと、さらに減る。</b>損失 0.1%、乱れ 0.03 rad なら、間違いは 1.7% から 0.7% に下がる。</li>
+<li><b>ただし 3 は、乱れが毎周ばらばらのときだけ。</b>ずっと同じ向きにずれる乱れに同じ設定を使うと、間違いは 44% になり、当てずっぽう（50%）に近い。</li>
+</ol>
+
+<h2>式</h2>
+<div class="wide"><table><tr><th>場合</th><th>最適な回数 N</th><th>そのときの間違い</th></tr>
+<tr><td>1 回で当てる</td><td>π / (2√(2e + σ²/8))</td><td>π√((e + σ²/16) / 2)（失われた場合も間違いに数える）</td></tr>
+<tr><td>やり直す</td><td>x = eN として (2(eˣ − 1) − x eˣ) / x³ = (σ/e)² / (2π²) の解<br>近似: 1/N² = (σ/4.44)² + (e/1.59)²</td><td>乱れが主なら約 0.56 σ</td></tr>
+<tr><td>やり直す・ずっと同じずれ</td><td>乱れが主なら約 2.3 / σ<sup>2/3</sup></td><td>下の表</td></tr></table></div>
+<p class="sub">eˣ の e は自然対数の底。4.44 は √2 π。σ = 0 とすると、やり直す場合の式は既知の 1.59 / e に戻る。</p>
+
+<h2>やり直してよい場合</h2>
+<p>光が失われたら、もう一度送る。</p>
+<figure><figcaption>損失 0.1% のとき</figcaption><div class="leg" id="l"></div><div class="multi"><div><h3>回数と、間違いの割合</h3><div id="g1"></div></div><div><h3>乱れの大きさと、間違いの割合</h3><div id="g2"></div></div></div><p class="sub">右の図の青は回数を最適にした場合、橙は損失だけで決めた 1594 回のままの場合</p></figure>
+<div class="wide" id="t1"></div>
+<p>式で選んだ回数を使ったときの間違いは、総当たりの最適と比べて、表の全条件で <span id="w"></span> 以内の差だった。</p>
+
+<h2>1 回で当てる場合</h2>
+<p>光を 1 個だけ送り、失われたら失敗とする。</p>
+<div class="wide" id="t2"></div>
+<p>式の「間違い」の値は、損失や乱れが大きいと実際より大きめに出る。回数の方はよく合う。</p>
+
+<h2>「ある」が続くまで信じない</h2>
+<p>壁があれば、光は「なし」の出口へは決して来ない。だから「なし」が 1 度でも出れば、壁がないと確定できる。迷うのは「ある」のときだけなので、「ある」が m 回続いたときだけ信じることにした。</p>
+<div class="wide" id="t3"></div>
+<ul>
+<li><b>毎周ばらばらの乱れ。</b>繰り返すたびに見落としが掛け算で減るので、回数 N も増やせる。損失が 1% と大きいと、繰り返す得は小さいか、ない。</li>
+<li><b>ずっと同じずれ。</b>何度試しても同じ間違いを繰り返すので、ほとんど得にならない。最適な回数もずっと少ない。</li>
+<li>実際に使うなら、先に乱れの種類を調べる必要がある。</li>
+</ul>
+
+<h2>先行研究との関係</h2>
+<ul>
+<li>損失だけの最適 1.5936 / e は <a href="https://arxiv.org/abs/2607.25699">Wildfeuer 2026</a>（Phys. Rev. A 114, 052437）が導いた。原稿の本文を「位相の乱れ」や「誤警報」にあたる語で検索したが、扱っている箇所は見つからなかった。</li>
+<li>乱れと損失の両方を入れた式は、2 回の検索では見つからなかった。導き方は簡単で、別の分野で知られている可能性もあるので、新しいとは主張しない。</li>
+</ul>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>「壁に当てる」と「見間違える」の重さを変えると、最適も変わる。当てることを w 倍重く見るなら、乱れが主のときの回数は √w 倍になる。</li>
+<li>やり直しや繰り返しにかかる時間と光の数は、費用に入れていない。</li>
+<li>検出器の誤作動、半透明の壁、鏡のずれは入れていない。</li>
+<li>乱れは「毎周ばらばら」と「ずっと同じ」の両極端だけ。実際の装置はその間にある。</li>
+</ul>
+
+<h2>次に試すなら</h2>
+<ol><li>（実施済み → <a href="echo.html">実験 15</a>）ずっと同じずれを、途中で位相を反転させて打ち消せるか。<a href="index.html">実験 1</a> の XY8 と同じ考え方。壁があるときの働きを壊さずにできるかが分かれ目になる。</li></ol>
+<p class="sub">計算: projects/quantum-exp の jitter.js（--test で、実験 10 の乱数の結果、および手順そのものの模擬と一致することを確認）。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="jitter-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),C=['#257de0','#f47230','#1baf7a','#8a5cd6','#8a8578'];
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=(p,d=1)=>(Math.abs(p)*100).toFixed(d)+'%',ls=e=>+(e*100).toPrecision(3)+'%',leg=(id,a)=>$(id).innerHTML=a.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// S: [{n 名前, c 色, p [[x,y]], dash}]。lx = 横軸を対数に
+function plot(box,S,{H=240,x0,x1,y1,lx,xt,yt,xl,dots=[],ref,fx=String,fy=pc}){const W=Math.max(290,Math.min(860,box.clientWidth||400)),l=42,r=20,T=12,B=38,g=v=>lx?Math.log(v):v,X=v=>l+(g(v)-g(x0))/(g(x1)-g(x0))*(W-l-r),Y=v=>H-B-v/y1*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of yt){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},+(v*100).toFixed(1)+'%')}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-20,'text-anchor':'middle'},fx(v));el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ if(ref)el(s,'line',{x1:l,x2:W-r,y1:Y(ref),y2:Y(ref),stroke:'#161616','stroke-dasharray':'5 4'});
+ for(const [x,y,c] of dots)el(s,'circle',{cx:X(x),cy:Y(y),r:2.2,fill:c,opacity:.55});
+ for(const q of S)el(s,'polyline',{points:q.p.map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',stroke:q.c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-dasharray':q.dash||'none'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'}),K=S[0].p;
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,i)=>{if(Math.abs(X(q[0])-px)<Math.abs(X(K[j][0])-px))j=i});const x=X(K[j][0]);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=xl+' '+fx(K[j][0])+'\n'+S.map(q=>`${q.n}: ${fy(q.p[j][1])}`).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+const D=DATA,nz=s=>s?s+' rad':'なし';
+leg('l',D.curve.map((q,i)=>['乱れ '+nz(q.s),C[i]]));
+plot($('g1'),D.curve.map((q,i)=>({n:'乱れ '+nz(q.s),c:C[i],p:q.p})),{x0:5,x1:5000,lx:1,y1:.5,xt:[10,100,1000],yt:[0,.1,.2,.3,.4,.5],xl:'回数 N'});
+{const r=D.redo.filter(q=>q.e===.001&&q.s>0);plot($('g2'),[['回数を最適に','fail',C[0]],['1594 回のまま','atOld',C[1]]].map(([n,k,c])=>({n,c,p:r.map(q=>[q.s,q[k]])})),{x0:.001,x1:.3,lx:1,y1:.5,xt:[.001,.01,.1],yt:[0,.1,.2,.3,.4,.5],xl:'乱れ σ（rad / 周）',fy:v=>pc(v,2)})}
+const show=q=>[0,.003,.01,.03,.1,.3].includes(q.s),n0=v=>Math.round(v).toLocaleString();
+$('t1').innerHTML=table(['損失','乱れ','最適な回数（総当たり）','式','近似','間違い（最適）','間違い（1.59 / e 回のまま）'],D.redo.filter(show).map(q=>[ls(q.e),nz(q.s),n0(q.N),n0(q.fN),n0(q.sN),pc(q.fail,2),pc(q.atOld,2)]));
+$('w').textContent=pc(Math.max(...D.redo.map(q=>Math.max(q.atF,q.atS)/q.fail-1)),1);
+$('t2').innerHTML=table(['損失','乱れ','最適な回数（総当たり）','式','間違い（最適）','式の値'],D.one.filter(show).map(q=>[ls(q.e),nz(q.s),q.N,n0(q.fN),pc(q.fail),pc(q.fFail)]));
+$('t3').innerHTML=table(['損失','乱れ','ばらばら: 1 回で信じる','ばらばら: 最もよい m','同じずれ: 1 回で信じる','同じずれ: 最もよい m','ばらばら用の設定を、同じずれで使うと'],D.vote.map(q=>[ls(q.e),nz(q.s),`${pc(q.fast1,2)}（N ${n0(q.fastN1)}）`,`${pc(q.fast,2)}（${q.fastM} 回、N ${n0(q.fastN)}）`,`${pc(q.slow1)}（N ${n0(q.slowN1)}）`,`${pc(q.slow)}（${q.slowM} 回、N ${n0(q.slowN)}）`,pc(q.cross)]));
+</script></html>

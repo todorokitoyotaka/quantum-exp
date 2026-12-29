@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>同じ向きのずれを消せるか</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;vertical-align:top;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto;margin-bottom:14px}.wide td:first-child{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / <a href="jitter.html">損失と乱れの両方があるとき</a> / 同じ向きのずれを消せるか</div>
+<h1>ずっと同じ向きの位相のずれを、壁の判定を壊さずに消せるか</h1>
+<p><a href="jitter.html">実験 14</a> の弱点は、ずっと同じ向きにずれる位相だった。何度試しても同じ間違いを繰り返すので、やり直しでは減らない。<a href="index.html">実験 1</a> のように反転で打ち消せるかを調べた。すべて手元の計算で、実機の実験ではない。</p>
+
+<h2>結論（実験 15）</h2>
+<ol>
+<li><b>途中で 2 つの道を入れ替える反転は使えない。</b>ずれは消えるが、壁があるとき、入れ替えた光がまるごと壁に当たる。当たる割合は 0.9% から 89% 以上に跳ね上がる。</li>
+<li><b>鏡の位相だけを変える方法なら、壁の判定は壊れない。</b>壁があれば壁側の光は毎周 0 に戻るので、位相は結果に影響しない。</li>
+<li><b>ただし、減るのは 1〜2 割。</b>損失 0.1% で 14〜18%、1% では 4〜10%。ずれを消したとは言えない。</li>
+<li><b>ずれそのものを半分にする方が効く。</b>これまでの方式のままでも、間違いは 29〜40% 減る。</li>
+</ol>
+
+<h2>道を入れ替える反転（エコー）</h2>
+<p>240 周の途中で、手元の道と壁側の道を等間隔に入れ替えた。損失 0.1%、ずれ 0.03 rad。</p>
+<div class="wide" id="t1"></div>
+<p>両立しないのには理由がある。ずれを打ち消すには、光が両方の道に同じだけいる必要がある。壁に当てないためには、光を壁側へほとんど出してはいけない。</p>
+
+<h2>壁の判定を壊さない 3 つの方法</h2>
+<ul>
+<li><b>位相を変える。</b>1 回の試行を 12 区間に分け、鏡が混ぜる位相を区間ごとに変える。混ぜる量の合計も変える。形は計算で探した。核磁気共鳴で昔から使われる「複合パルス」と同じ考え方で、既知の形（90°・180°・90°）とも比べた。</li>
+<li><b>走査。</b>試すたびに違う位相をわざと足す。どれかがずれを打ち消せば「なし」が出て、壁がないと確定する。</li>
+<li><b>両方。</b>上の 2 つを合わせる。</li>
+</ul>
+<h3>間違いの割合</h3>
+<p>壁の有無は半々。ずれの大きさは正規分布で、表の値がその標準偏差。それぞれ、最もよい回数 N と繰り返し m を選んだ。</p>
+<div class="wide" id="t2"></div>
+<ul>
+<li><b>既知の複合パルスは、逆に悪くなった。</b>ずれには強いが、混ぜる量が 2 倍になる分だけ壁に当たりやすく、差し引きで損になる。</li>
+<li><b>損失が大きいと、工夫の余地がほとんどない。</b>1% では走査は選ばれず（m = 1 が最適）、位相を変えても小さな得しかない。</li>
+</ul>
+<figure><figcaption>ずれの大きさと、「ある」と間違える割合（壁なし）</figcaption><div class="sub">損失 0.1%、ずれの標準偏差 0.03 rad 用に選んだ設定</div><div class="leg" id="l"></div><div id="g"></div></figure>
+
+<h2>乱れの種類が分からなくても使えるか</h2>
+<p>使える。実験 14 では、毎周ばらばらの乱れ用の設定を同じずれに使うと、間違いが 4 割を超えることがあった。ここで選んだ設定は逆に、同じ大きさのばらばらの乱れに当てると、どの条件でも間違いが<b>減る</b>。</p>
+<div class="wide" id="t3"></div>
+<p>ただし、乱れがばらばらだと分かっているなら、実験 14 の設定の方がずっとよい（損失 0.1%・乱れ 0.03 rad で 0.7%）。種類が分からないことへの保険と考えるのがよい。</p>
+
+<h2>予想が外れたところ</h2>
+<ul>
+<li>走査で、何度試しても同じ間違いをする問題はほぼ解ける → 試す回数だけ壁に当たりやすくなり、単独では最大 1 割の改善にとどまった。</li>
+</ul>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>位相の形は、出発点を変えて何度か探した中で最もよかったもの。これが限界だという証明はない。周ごとに混ぜる量を変える方法は試していない。</li>
+<li>鏡の位相は正確に変えられると仮定した。検出器の誤作動、鏡の角度のずれ、半透明の壁は入れていない。</li>
+<li>やり直しの時間と光の数は、費用に入れていない。</li>
+<li>複合パルスも、反転でずれを消すことも既知の手法。壁の判定との組み合わせは 1 回の検索では見つからなかったが、新しいとは主張しない。</li>
+</ul>
+
+<h2>次に試すなら</h2>
+<ol><li>ずれを先に測って引く。壁側の道を通らずに、ずれをどこまで測れるかが鍵になる。壁の近くの道で生じるずれは、原理的に測れない可能性がある。</li></ol>
+<p class="sub">計算: projects/quantum-exp の echo.js（--test で、1 周ずつ追った計算、実験 14 の値、手順そのものの模擬と一致することを確認）。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="echo-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),C=['#257de0','#f47230','#1baf7a','#8a5cd6','#8a8578'];
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=(p,d=1)=>(Math.abs(p)*100).toFixed(d)+'%',ls=e=>+(e*100).toPrecision(3)+'%',leg=(id,a)=>$(id).innerHTML=a.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// S: [{n 名前, c 色, p [[x,y]], dash}]。lx = 横軸を対数に
+function plot(box,S,{H=240,x0,x1,y1,lx,xt,yt,xl,dots=[],ref,fx=String,fy=pc}){const W=Math.max(290,Math.min(860,box.clientWidth||400)),l=42,r=20,T=12,B=38,g=v=>lx?Math.log(v):v,X=v=>l+(g(v)-g(x0))/(g(x1)-g(x0))*(W-l-r),Y=v=>H-B-v/y1*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of yt){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},+(v*100).toFixed(1)+'%')}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-20,'text-anchor':'middle'},fx(v));el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ if(ref)el(s,'line',{x1:l,x2:W-r,y1:Y(ref),y2:Y(ref),stroke:'#161616','stroke-dasharray':'5 4'});
+ for(const [x,y,c] of dots)el(s,'circle',{cx:X(x),cy:Y(y),r:2.2,fill:c,opacity:.55});
+ for(const q of S)el(s,'polyline',{points:q.p.map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',stroke:q.c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-dasharray':q.dash||'none'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'}),K=S[0].p;
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,i)=>{if(Math.abs(X(q[0])-px)<Math.abs(X(K[j][0])-px))j=i});const x=X(K[j][0]);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=xl+' '+fx(K[j][0])+'\n'+S.map(q=>`${q.n}: ${fy(q.p[j][1])}`).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+const D=DATA,nm={plain:'これまで',known:'既知の複合パルス',shape:'位相を変える',scan:'走査',both:'両方'},R=(i,k)=>D.rows.find(q=>q.i===i&&q.k===k),I=[0,1,2,3,4,5];
+$('t1').innerHTML=table(['入れ替えの回数','壁なし: 「ある」と間違える','壁あり: 光が壁に当たる'],D.swap.map(q=>[q.J,pc(q.f),pc(q.abs)]));
+$('t2').innerHTML=table(['損失','ずれ',...Object.values(nm),'参考: ずれを半分に'],I.map(i=>{const p=R(i,'plain');return [ls(p.e),p.s+' rad',...Object.keys(nm).map(k=>pc(R(i,k).slow)),pc(D.half[i].slow)]}));
+$('t3').innerHTML=table(['損失','乱れの大きさ','「両方」の設定','ずっと同じずれ','毎周ばらばら'],I.map(i=>{const q=R(i,'both');return [ls(q.e),q.s+' rad',`N ${q.N}、${q.m} 回`,pc(q.slow),pc(q.fast)]}));
+leg('l',D.curve.map((q,i)=>[nm[q.kind],C[i]]));plot($('g'),D.curve.map((q,i)=>({n:nm[q.kind],c:C[i],p:q.p})),{x0:-.12,x1:.12,y1:1,xt:[-.1,-.05,0,.05,.1],yt:[0,.25,.5,.75,1],xl:'1 周あたりのずれ（rad）',fx:v=>+v.toFixed(3)});
+</script></html>

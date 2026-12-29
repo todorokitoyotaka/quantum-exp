@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>誤判定を逆に使う</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;vertical-align:top;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto;margin-bottom:14px}.wide td:first-child{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / <a href="avoid.html">道をふさぐと光はどこへ行くか</a> / 誤判定を逆に使う</div>
+<h1>「壁がないのにある」誤判定を、逆に使えるか</h1>
+<p><a href="avoid.html">実験 10</a> では、壁がないのに位相が乱れると「ある」と誤判定した。この誤判定を逆に使い、意味を反転させる鍵を織り込めば、狙った問題が解けるかを調べた。すべて手元の計算で、実機の実験ではない。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>誤判定の正体は「位相がそろっているか」の検査。</b>道 b で位相が 1 周あたり約 2.5 / N rad 以上ずれると、光は移りきらず「ある」と出る。毎周 π の位相なら、<b>何も吸収せずに壁とまったく同じ判定</b>になる。</li>
+<li><b>自分で位相を足すと、意味を反転できる。</b>毎周 π を足すと「なにもない」が「ある」に、「π の位相」が「ない」に入れ替わる。鍵なしと鍵ありの 2 回で、なにもない・壁・π の位相の 3 つを見分けられる。</li>
+<li><b>鍵と相手のビット列を位相で織り込むと、ハミング距離が測れる。</b>「ない」の割合は cos²(π d / N) になる（d は食い違うビットの数）。一定か釣り合いかを見分ける問題も、光子 1 個で確実に解ける。</li>
+<li><b>ただし、計算の得はない。</b>1 周で 1 ビットにしか触れないので、照会の回数は普通に 1 か所ずつ比べるより 28〜417 倍多い。得をするには、1 周で多くの項目に重ね合わせで触れる必要がある。</li>
+</ol>
+
+<h2>1. 何を置くと「ある」になるか</h2>
+<div class="wide" id="t1"></div>
+<p>壁は光を吸収して「ある」にする。π の位相は、光を吸収せずに打ち消し合いで戻すので、必ず「ある」になる。鏡の回転 R と位相反転 Z には Z R Z = R⁻¹ の関係があり、π をはさむたびに回転が逆向きになって、行って戻るのを繰り返す。<a href="./">実験 1</a> のエコーと同じ仕組み。</p>
+<figure><figcaption>毎周同じ位相 φ をかけたときの「ない」の割合</figcaption><div class="sub">壁がないとき。φ = 0 なら必ず「ない」。この幅より大きくずれると「ある」と誤判定する</div><div class="multi"><div><h3>N = 16</h3><div id="f1"></div></div><div><h3>N = 160</h3><div id="f2"></div></div></div><p class="sub" id="fw"></p></figure>
+
+<h2>2. 鍵で意味を反転する</h2>
+<p>アリスが自分の側で毎周 π を足す。π の位相と組み合わさると打ち消されて 0 になり、光は向こうへ移る。</p>
+<div class="wide" id="t2"></div>
+<p>壁は位相に関係なく光を止めるので、鍵を変えても「ある」のまま。<b>2 回の結果の組で、3 つが見分けられる。</b>吸収が起こるのは壁のときだけ。</p>
+
+<h2>3. ビット列を織り込む</h2>
+<p>アリスの鍵 c とボブのビット列 b を、それぞれ「k 周目のあとに、隣と値が変わったら π」という差分の形で位相にする。Z R Z = R⁻¹ を使うと、鎖全体が 1 回の回転にまとまり、回転の量は（ビット数 − 2 × 食い違いの数）になる。これは Lean 4 で証明した（<a href="Proofs.lean.txt">Proofs.lean</a> の chain_collapse、hamming_angle）。</p>
+<figure><figcaption>食い違うビットの数と「ない」の割合</figcaption><div class="sub">63 ビット。点は無作為なビット列での計算、線は式。単調版は最初に鏡を 45° 回し、1 周の回転を半分にしたもの</div><div class="leg" id="l3"></div><div id="h1"></div></figure>
+<ul>
+<li><b>cos² 版。</b>完全一致（d = 0）と完全反転（d = N）で必ず「ない」、ちょうど半分食い違うと必ず「ある」。一定か釣り合いかを見分ける問題（ドイチュ・ジョザの約束問題）が、光子 1 個で確実に解ける。</li>
+<li><b>単調版。</b>食い違いが多いほど「ある」が増えるので、d が半分より多いか少ないかを見分けられる。</li>
+</ul>
+
+<h2>4. 誤判定の元だった位相の揺らぎ</h2>
+<p>今度は揺らぎが雑音になる。毎周の位相が無作為に揺らぐと、完全一致でも「ない」にならないことがある。</p>
+<div class="wide" id="t3"></div>
+
+<h2>5. 普通に比べるより得か</h2>
+<p>ハミング距離が半分より √n だけ多いか少ないかを見分ける問題で、必要な照会の回数を比べた。古典は無作為に 1 か所ずつ比べる。量子は光子 1 個で n + 1 周、つまり n + 1 回照会する。</p>
+<div class="wide" id="t4"></div>
+<p><b>量子の方が 28〜417 倍多く、差はビット数にほぼ比例して広がる。</b>光子 1 個の結果は 1 か所を比べた結果とほぼ同じ情報しか持たないのに、全ビットに 1 回ずつ触れるため。一定か釣り合いかの問題も、古典は n/2 + 1 か所見れば確実に答えられるのに対し、こちらは n 回触れる。</p>
+<p>得をするには、<b>1 周で多くの項目に重ね合わせで触れる</b>必要がある。項目の番号を光の別の自由度（時間の区切りなど）に持たせると、グローバーの探索と同じ形になる。</p>
+
+<h2>先行研究</h2>
+<ul>
+<li>π をはさんで回転を打ち消すのは、スピンエコーや動的デカップリングとして古くから知られる。</li>
+<li>計算機を動かさずに答えを得る「反事実計算」は <a href="https://arxiv.org/abs/quant-ph/9907007">Mitchison・Jozsa 2001</a> が定義し、<a href="https://doi.org/10.1038/nature04523">Hosten ほか 2006</a> が 4 項目のグローバー探索で実験した。<a href="https://arxiv.org/abs/quant-ph/0606092">Mitchison・Jozsa の後の論文</a>は、計算機が動いた場合の寄与が大きく、完全に反事実ではないと批判している。</li>
+<li>位相の版は何も吸収しないので、反事実でもない。ここでの結果は、検出器の誤判定をきれいな式に直した整理で、新しい発見ではない。</li>
+</ul>
+<p class="sub">調べたのは検索 1 回と、これまでに読んだ文献のみ。本格的な調査はしていない。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>損失と、壁の動作ミスは入れていない。位相の揺らぎは 1 周ごとに独立とした。</li>
+<li>光子 1 個と 2 本の道だけなので、普通の計算機で簡単に計算できる。量子の計算として速いという主張は、ここからは出てこない。</li>
+<li>単調版の得失の比較は、雑音のない理想の値。</li>
+</ul>
+
+<h2>次に試すなら</h2>
+<ol>
+<li>項目の番号を重ね合わせにして、グローバー探索と同じ形にする。そこで今回の「位相がずれると止まる」性質が、探索の誤りにどう効くかを見る。</li>
+<li>鍵を工夫して、遅い位相のずれ（毎周同じだけずれる）を打ち消せるか調べる。</li>
+</ol>
+<p class="sub">計算: projects/quantum-exp/weave.js（--test で式と照合）。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="weave-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),C=['#257de0','#f47230','#1baf7a','#8a5cd6','#8a8578'];
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=(p,d=1)=>(Math.abs(p)*100).toFixed(d)+'%',ls=e=>+(e*100).toPrecision(3)+'%',leg=(id,a)=>$(id).innerHTML=a.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// S: [{n 名前, c 色, p [[x,y]], dash}]。lx = 横軸を対数に
+function plot(box,S,{H=240,x0,x1,y1,lx,xt,yt,xl,dots=[],ref,fx=String,fy=pc}){const W=Math.max(290,Math.min(860,box.clientWidth||400)),l=42,r=20,T=12,B=38,g=v=>lx?Math.log(v):v,X=v=>l+(g(v)-g(x0))/(g(x1)-g(x0))*(W-l-r),Y=v=>H-B-v/y1*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of yt){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},+(v*100).toFixed(1)+'%')}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-20,'text-anchor':'middle'},fx(v));el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ if(ref)el(s,'line',{x1:l,x2:W-r,y1:Y(ref),y2:Y(ref),stroke:'#161616','stroke-dasharray':'5 4'});
+ for(const [x,y,c] of dots)el(s,'circle',{cx:X(x),cy:Y(y),r:2.2,fill:c,opacity:.55});
+ for(const q of S)el(s,'polyline',{points:q.p.map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',stroke:q.c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-dasharray':q.dash||'none'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'}),K=S[0].p;
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,i)=>{if(Math.abs(X(q[0])-px)<Math.abs(X(K[j][0])-px))j=i});const x=X(K[j][0]);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=xl+' '+fx(K[j][0])+'\n'+S.map(q=>`${q.n}: ${fy(q.p[j][1])}`).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+const D=DATA,big=v=>+v.toPrecision(3);
+$('t1').innerHTML=table(['置いたもの','N = 16: 「ある」','吸収','N = 160: 「ある」','吸収'],[...new Set(D.objects.map(q=>q.name))].map(n=>{const a=D.objects.find(q=>q.name===n&&q.N===16),b=D.objects.find(q=>q.name===n&&q.N===160);return [n,pc(a.yes),pc(a.abs),pc(b.yes),pc(b.abs)]}))+'<div class="sub">揺らぐ位相は 1 周ごとに独立、2000 回の平均</div>';
+for(const [id,N,x1] of [['f1',16,Math.PI],['f2',160,Math.PI*.2]])plot($(id),[{n:'ない',c:C[0],p:D.filter[N]}],{x0:0,x1,y1:1,xt:[0,x1/4,x1/2,3*x1/4,x1].map(v=>+v.toFixed(2)),yt:[0,.25,.5,.75,1],xl:'1 周の位相 (rad)',fx:v=>(+v).toFixed(2)});
+$('fw').textContent='半分になる位相: '+D.width.filter(q=>[16,160,64,512].includes(q.N)||q.N===128).map(q=>`N = ${q.N} で ${q.w.toFixed(4)} rad`).join('、')+`。どれも約 ${D.width.at(-1).wN.toFixed(2)} / N`;
+const k=n=>D.three.filter(q=>q.N===16&&q.name===n)[0],yn=v=>v>.5?'ない':'ある';
+$('t2').innerHTML=table(['置いたもの','鍵なし','鍵あり（毎周 π）','吸収（N = 16）'],['なにもない','壁','π の位相'].map(n=>{const q=k(n);return [n,yn(q.no0),yn(q.no1),pc(q.abs0)]}))+'<div class="sub">どれも確率 100% でその答えになる（壁の「ある」は、吸収されなかった光子について）</div>';
+leg('l3',[['cos² 版',C[0]],['単調版',C[1]]]);const n=63,N=64,cs=[],ms=[];for(let d=0;d<=n;d++){cs.push([d,Math.cos(Math.PI*d/N)**2]);ms.push([d,Math.sin(Math.PI/4+Math.PI/4/N*(N-2*d))**2])}
+plot($('h1'),[{n:'cos² 版',c:C[0],p:cs},{n:'単調版',c:C[1],p:ms}],{H:280,x0:0,x1:n,y1:1,xt:[0,16,32,48,63],yt:[0,.25,.5,.75,1],xl:'食い違うビットの数 d',dots:D.ham.flatMap(q=>[[q.d,q.cos,C[0]],[q.d,q.mono,C[1]]])});
+$('t3').innerHTML=table(['1 周の位相の揺らぎ','d = 0','d = 8','d = 16','d = 32'],[0,.05,.1,.2].map(s=>[s+' rad',...[0,8,16,32].map(d=>pc(D.noise.find(q=>q.sd===s&&q.d===d).no))]))+'<div class="sub">cos² 版、63 ビット。値は「ない」の割合。揺らぎなしなら 100%、85%、50%、0%</div>';
+$('t4').innerHTML=table(['ビット数 n','差 g','光子の数','量子の照会','古典の照会','倍率'],D.cost.map(q=>[q.n,q.g,big(q.photons),Math.round(q.queriesQ).toLocaleString(),big(q.queriesC),big(q.ratio)+' 倍']))+'<div class="sub">単調版。どちらも必要な回数は p(1 − p) / Δp² に比例するとして、その比例係数をそろえて比べた</div>';
+</script></html>

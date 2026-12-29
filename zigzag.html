@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ジグザグとグレイコード</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+td{white-space:nowrap}td.w{white-space:normal}</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="./">鏡の切り替え順</a> / <a href="loops.html">ループの長さと往復</a> / ジグザグとグレイコード</div>
+<h1>過去へ折り返す線は、10 dB なら 9 段までつながる</h1>
+<p>もつれを作る操作（∪）と、もつれへ射影する操作（∩）をつなぐと、線は一度過去へ折り返してから先へ進む。圏論では、この折れ線をまっすぐな線と同じとみなす（ジグザグ等式）。装置の上では量子テレポーテーションに当たる。もつれが不完全なとき、何段つなげるかを計算した。</p>
+<figure><svg viewBox="0 0 420 120" role="img" aria-label="折れ線とまっすぐな線は等しい" style="max-width:420px"><g fill="none" stroke="#257de0" stroke-width="2"><path d="M40 105V45a30 30 0 0 1 60 0V75a30 30 0 0 0 60 0V15"/><path d="M290 105V15"/></g><text x="215" y="64" text-anchor="middle" style="font-size:20px">=</text><text x="70" y="10" text-anchor="middle">∩ 射影</text><text x="130" y="119" text-anchor="middle">∪ もつれ</text><text x="380" y="64" text-anchor="middle">時間は下から上</text></svg></figure>
+
+<h2>結論</h2>
+<ol>
+<li><b>補正しながらつなぐと、もつれは決まった段数で完全に消える。</b>源のスクイーズが 10 dB なら 9 段、15 dB でも 31 段まで。源で光を 5% 失うと、15 dB でも 12 段に減る。</li>
+<li><b>当たりだけを残す方法では、もつれはゼロにならない。代わりに、当たりがほとんど出ない。</b>10 dB・10 段で成功確率は約 100 億分の 1。過去へ情報を送れるわけでもない。</li>
+<li><b>グレイコードは、ジグザグでたまるずれに効く。</b>ずれが小さいうちは、巻き込まれるビットが 2 進より振幅側で約 4 割、位相側で約 3 割少ない。</li>
+<li><b>最初の実験の ABAB は、2 ビットのグレイコードの一周だった。</b>XY8 は、それを行って戻る並び。</li>
+</ol>
+
+<h2>何段つなげるか</h2>
+<figure><figcaption>片側だけを送ったあとに残るもつれ（bit）</figcaption><div class="sub">送るのは 10 dB のもつれの片割れ。源の損失なし</div><div class="leg"><span><i style="background:#257de0"></i>測って補正（必ず成功）</span><span><i style="background:#f47230"></i>当たりだけ残す</span></div><div class="multi" id="chain"></div></figure>
+<p>つなぎ始めは、補正する方がもつれも多く残る。当たりだけ残す方法では雑音は増えないが、1 段ごとに光が弱まる。</p>
+<figure><figcaption>もつれが残る最大の段数（測って補正）</figcaption><div class="sub">限界の段数は 2 ÷（1 段で足される雑音）。送る側のもつれの強さによらない</div><div class="wide" id="limit"></div></figure>
+<p>5% の損失があると、スクイーズを 15 dB から 20 dB に強めても 12 段が 16 段になるだけ。強いもつれより、少ない損失が効く。</p>
+
+<h2>グレイコードをどこに使うか</h2>
+<p><b>順番として。</b>A を 1 ビット目、B を 2 ビット目の反転と読むと、ABAB は 00 → 01 → 11 → 10 → 00 と、1 ビットずつ変えて 4 通りをすべて通る。逆向きの一周が BABA で、つなぐと XY8 になる。</p>
+<p><b>番号付けとして。</b>ジグザグの雑音は「少しだけずれる」誤りなので、値は隣の段に移ることが多い。隣どうしが 1 ビットしか違わなければ、被害が小さい。</p>
+<figure><figcaption>隣の段へ 1 つずれたとき、巻き込まれるビット数（3 ビット中の平均）</figcaption><div class="sub">8 段階の GKP 符号。位相側は、誤りをビットごとの反転に分けて重みで平均した値</div><div class="wide" id="weight"></div></figure>
+<figure><figcaption>1 ビットあたりの誤り（%）、15 dB</figcaption><div class="sub">理想的な GKP 符号と、誤りのない訂正を仮定した計算</div><div class="wide" id="gkp"></div></figure>
+<p>番号付けで減るのは数割。毎段直すことの方がはるかに効く。両方を組み合わせるのが最も良い。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>GKP 符号と訂正は理想的とした。実際の GKP 状態は有限の幅を持ち、訂正のたびに雑音が増えるので、誤りはこの表より大きくなる。</li>
+<li>グレイコードが得なのは、ビットごとに別々に守る場合。3 ビットをまとめて 1 つの値として守るなら、番号付けを変えても誤りの確率は同じ。</li>
+<li>隣の値を 1 ビット違いにする工夫は通信では標準的なもの。GKP 符号での先行研究は調べていない。</li>
+</ul>
+<h2>続き</h2>
+<p><a href="interval.html">訂正の間隔の実験</a>。訂正にも雑音があるとき、何段ごとに直すのがよいかを調べた。</p>
+<p class="sub">計算: projects/quantum-exp の zigzag.js。雑音は 3 段を実際に測って補正する計算、成功確率は光子数の計算と照合した。2026-12-28</p>
+</main><div id="tip"></div>
+<script src="zigzag-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip');
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pr=p=>p>=.001?(p*100).toFixed(1)+'%':'10^'+Math.log10(p).toFixed(1),SR=[['det','補正','#257de0'],['E','当たりだけ','#f47230']];
+for(const dB of [10,15]){const D=DATA.chain[dB],d=document.createElement('div');d.innerHTML=`<h3>源 ${dB} dB</h3>`;$('chain').append(d);
+ const W=420,H=230,l=30,r=12,T=10,B=34,X=m=>l+m/40*(W-l-r),Y=v=>H-B-v/3.5*(H-T-B),s=el(d,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${dB} dB、段数ともつれ`});
+ for(const v of [0,1,2,3]){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},v)}
+ for(const m of [0,10,20,30,40])el(s,'text',{x:X(m),y:H-18,'text-anchor':'middle'},m);el(s,'text',{x:W-r,y:H-3,'text-anchor':'end'},'段数');
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'});
+ for(const [k,,c] of SR)el(s,'polyline',{points:D.map(q=>X(q.m)+','+Y(q[k])).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'});
+ const z=D.find(q=>q.m&&q.det<1e-6).m;el(s,'circle',{cx:X(z),cy:Y(0),r:4,fill:'#257de0',stroke:'#fffdf8','stroke-width':2});el(s,'text',{x:X(z)+4,y:Y(0)-14},`${z} 段目で 0`);
+ const h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'});
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),m=Math.max(0,Math.min(40,Math.round(((v.clientX-b.left)*W/b.width-l)/(W-l-r)*40))),q=D[m];cur.setAttribute('x1',X(m));cur.setAttribute('x2',X(m));cur.setAttribute('visibility','visible');
+  tip.style.display='block';tip.textContent=`${m} 段\n補正: ${q.det.toFixed(2)} bit\n当たりだけ: ${q.E.toFixed(2)} bit\n当たる確率: ${pr(q.P)}`;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12)+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(['源','段数','補正','当たりだけ','当たる確率'],[10,15].flatMap(b=>[1,2,5,9,10,20,31,32].map(m=>{const q=DATA.chain[b][m];return [b+' dB',m,q.det.toFixed(2),q.E.toFixed(3),pr(q.P)]})))+'</div>';$('chain').after(d)}
+$('limit').innerHTML=table(['源のスクイーズ','損失なし','損失 1%','損失 5%','損失 10%'],DATA.limit.map(q=>[q.dB+' dB',...q.m.map(x=>Math.ceil(x-1e-3)-1+' 段')]));
+{const w=DATA.weight,f=x=>x.toFixed(2),p=(a,b)=>'−'+Math.round((1-b/a)*100)+'%';$('weight').innerHTML=table(['','2 進','グレイ','差'],[['振幅のずれ',f(w.bin.x[0]),f(w.gray.x[0]),p(w.bin.x[0],w.gray.x[0])],['位相のずれ（双対側）',f(w.bin.p[0]),f(w.gray.p[0]),p(w.bin.p[0],w.gray.p[0])]])}
+$('gkp').innerHTML=table(['段数','訂正','振幅 2 進','振幅 グレイ','位相 2 進','位相 グレイ'],DATA.gkp.filter(q=>q.dB===15&&q.m>1).map(q=>[q.m,q.mode==='end'?'最後に 1 回':'毎段',...['binX','grayX','binP','grayP'].map(k=>(q[k]*100).toFixed(1)+'%')]));
+</script></html>

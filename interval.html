@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>訂正の間隔</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+td{white-space:nowrap}</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="./">鏡の切り替え順</a> / <a href="loops.html">ループの長さと往復</a> / <a href="zigzag.html">ジグザグ</a> / 訂正の間隔</div>
+<h1>毎段直すのが最善とは限らない。訂正の質と、段の損失で決まる</h1>
+<p>1 量子ビットを GKP 符号に入れて 100 段通す。訂正そのものにも雑音があるとき、何段ごとに直すと最後まで残りやすいかを計算した。制御でいえば、測定が雑音を生む系のサンプリング周期を決める問題になる。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>最適な間隔は、訂正の質が悪いほど、段の損失が小さいほど長い。</b>1 段の損失 0.3% なら、GKP が 12 dB で約 10 段ごと、14 dB で 2 段ごと、16 dB で毎段。</li>
+<li><b>質の悪い訂正は、しない方がまし。</b>GKP が 8 dB だと、試したどの損失でも、途中で一度も直さないのが最善だった。</li>
+<li><b>測定値を割り引いて直すと、ただで良くなる。</b>カルマンフィルタと同じ割合で直すと、1% の損失・16 dB で失敗が 0.97% から 0.47% に減る。</li>
+<li><b>1 段 1% の損失で 100 段を失敗 1% 以下にするには、GKP が約 15.5 dB 要る。</b>この計算での値で、部品のほかの不完全さは含まない。</li>
+</ol>
+
+<h2>間隔を変えると</h2>
+<figure><figcaption>100 段後にビットか位相が反転している確率</figcaption><div class="sub">カルマンの割合で直した場合。縦軸は対数。右端の 100 は、途中で直さない場合。75% で情報がない状態と同じ</div><div class="leg" id="leg"></div><div class="multi" id="curve"></div></figure>
+<p>間隔が短すぎると訂正の雑音がたまり、長すぎるとずれが半格子を超えて、間違った方へ直してしまう。質の良い GKP では前者がほとんど効かないので、毎段直すのが最善になる。</p>
+
+<h2>条件ごとの最適な間隔</h2>
+<figure><figcaption>最適な間隔と、そのときの失敗確率（カルマンの割合）</figcaption><div class="sub">1〜100 段のうち 15 通りの間隔から選んだ。「直さない」は途中の訂正なし</div><div class="wide" id="best"></div></figure>
+
+<h2>測定値をどこまで信じるか</h2>
+<p>測定値にも雑音があるので、そのまま直すと雑音を書き込んでしまう。「たまっているはずのずれ」と「測定の雑音」の比から、直す量を P ÷ (P + s) 倍に割り引く。装置は同じで、計算だけの改善になる。</p>
+<figure><figcaption>それぞれ最適な間隔で直したときの失敗確率</figcaption><div class="wide" id="gain"></div></figure>
+<figure><figcaption>失敗を 1% 以下にするのに必要な GKP の質</figcaption><div class="sub">100 段、最適な間隔で直した場合</div><div class="wide" id="need"></div></figure>
+<p>段の損失を 3% から 1% に減らすと、必要な質は約 3.5 dB 下がる。割り引いて直す効果は 0.2〜0.6 dB ぶん。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>最適な間隔があることは、<a href="https://arxiv.org/abs/2603.21721">Chatterjee ほか 2026</a> がファイバーのループで先に示している。</li>
+<li>損失は、直前の増幅で補って「ずれ」に変える想定。1 段で足される分散は損失の 2 倍とした。別の補い方なら値は変わる。</li>
+<li>GKP 状態の質は、測定のずれだけに効くとした。作るときの失敗や、測定器・切り替えの損失は入れていない。含めると、必要な質はさらに上がる。</li>
+<li>最後の読み出しは理想的とした。GKP 1 個だけの訂正で、ほかの符号と重ねた場合ではない。</li>
+</ul>
+<h2>続き</h2>
+<p><a href="summary.html">まとめと、怪しいときだけ測り直す実験</a>。ここでの直し方は候補を 1 つに決めるもので、候補を残すとさらに良くなる。</p>
+<p class="sub">計算: projects/quantum-exp の interval.js。ずれの分布を 1 段ずつ追い、12 条件で乱数による訂正（各 6 万回）と一致した。訂正どうしを独立とみなす簡単な式は、条件によって 2 割ほど悲観的だったので使っていない。2026-12-28</p>
+</main><div id="tip"></div>
+<script src="interval-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip');
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=p=>(p*100).toFixed(p<.001?3:p<.1?2:1)+'%',ls=e=>+(e*100).toFixed(1)+'%',ev=k=>k===1?'毎段':k===100?'直さない':k+' 段ごと';
+const DB=[[12,'#257de0'],[14,'#f47230'],[16,'#1baf7a']],K=DATA.KS;
+$('leg').innerHTML=DB.map(([d,c])=>`<span><i style="background:${c}"></i>GKP ${d} dB</span>`).join('')+'<span>大きい点 = 最適な間隔</span>';
+for(const eps of [.003,.01]){const d=document.createElement('div');d.innerHTML=`<h3>1 段の損失 ${ls(eps)}</h3>`;$('curve').append(d);
+ const W=420,H=250,l=44,r=14,T=10,B=34,X=k=>l+Math.log(k)/Math.log(100)*(W-l-r),Y=p=>T+(-Math.log10(p))/4*(H-T-B),s=el(d,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`損失 ${ls(eps)}、間隔と失敗確率`});
+ for(const p of [1,.1,.01,.001,.0001]){el(s,'line',{x1:l,x2:W-r,y1:Y(p),y2:Y(p),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(p)+4,'text-anchor':'end'},+(p*100).toFixed(2)+'%')}
+ for(const k of [1,2,5,10,20,50,100])el(s,'text',{x:X(k),y:H-18,'text-anchor':'middle'},k);el(s,'text',{x:W-r,y:H-3,'text-anchor':'end'},'訂正の間隔（段）');
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),C=b=>DATA.curve[`${eps} ${b} kalman`];
+ for(const [b,c] of DB){const v=C(b),m=v.indexOf(Math.min(...v));el(s,'polyline',{points:v.map((p,i)=>X(K[i])+','+Y(p)).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'});el(s,'circle',{cx:X(K[m]),cy:Y(v[m]),r:5,fill:c,stroke:'#fffdf8','stroke-width':2})}
+ const h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'});
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let i=0;K.forEach((k,j)=>{if(Math.abs(X(k)-px)<Math.abs(X(K[i])-px))i=j});cur.setAttribute('x1',X(K[i]));cur.setAttribute('x2',X(K[i]));cur.setAttribute('visibility','visible');
+  tip.style.display='block';tip.textContent=ev(K[i])+'\n'+DB.map(([q])=>`${q} dB: ${pc(C(q)[i])}`).join('\n');tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12)+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(['損失','間隔',...DB.map(q=>q[0]+' dB')],[.003,.01].flatMap(e=>K.map((k,i)=>[ls(e),ev(k),...DB.map(q=>pc(DATA.curve[`${e} ${q[0]} kalman`][i]))])))+'</div>';$('curve').after(d)}
+const E=[.001,.003,.01,.03],G=[8,10,12,14,16],B=(e,d)=>DATA.best.find(q=>q.eps===e&&q.dB===d);
+$('best').innerHTML=table(['1 段の損失',...G.map(d=>'GKP '+d+' dB')],E.map(e=>[ls(e),...G.map(d=>{const q=B(e,d).kalman;return `${ev(q.k)}<br><span class="sub">${pc(q.f)}</span>`})]));
+$('gain').innerHTML=table(['1 段の損失','GKP','そのまま直す','割り引いて直す','直さない'],[.003,.01].flatMap(e=>[12,14,16].map(d=>{const q=B(e,d);return [ls(e),d+' dB',`${pc(q.full.f)}（${ev(q.full.k)}）`,`${pc(q.kalman.f)}（${ev(q.kalman.k)}）`,pc(q.none)]})));
+$('need').innerHTML=table(['1 段の損失','そのまま直す','割り引いて直す'],E.map(e=>[ls(e),...['full','kalman'].map(g=>DATA.dBneed.find(q=>q.eps===e&&q.g===g).dB.toFixed(1)+' dB')]));
+</script></html>

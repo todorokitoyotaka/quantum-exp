@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ループの長さと往復</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--blue)}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+#error td,#spread td{white-space:nowrap}</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="./">鏡の切り替え順</a> / ループの長さと往復</div>
+<h1>もつれを遠くへ広げるのは、フィボナッチかどうかより、ループの長さの合計</h1>
+<p>64 個のスクイーズドパルスを、長さの違うループに順に通す。ループの長さの選び方と、同じループを逆順に戻る「往復」で、もつれの広がり・損失・誤りがどう変わるかを計算した。</p>
+
+<h2>結論</h2>
+<ol>
+<li><b>1, 2, 3, 5, 8 が 1, 2, 4, 8 を上回った分は、長さの合計で説明できる。</b>設定が乱数のとき、前半と後半のもつれは合計の長さ 1 あたり約 2.1 bit で、4 つの並びがほぼそろった。同じ 5 本なら 1, 2, 4, 8, 16 の方が強い。</li>
+<li><b>往復が得になるのは、損失が小さいときだけ。</b>1, 2, 4, 8 なら、1 ループの損失が <span id="c1"></span> を超えると片道に負ける。1, 2, 3, 5, 8 なら <span id="c2"></span>。</li>
+<li><b>ループの順だけを逆にしても、誤りは減らなかった。</b>同じ向きに 2 回通すのとほとんど変わらない。XY8 で効いた逆順は、ここでは効かない。</li>
+</ol>
+
+<h2>長さの選び方：損失がないとき</h2>
+<figure><figcaption>片道でできるもつれ（bit）</figcaption><div class="sub">50:50 = すべて半々の鏡。乱数 = 鏡と位相を乱数で決めた 12 例の平均。まぜこぜ = パルスを乱数で半分ずつに分けた 6 通りの平均</div><div class="wide" id="spread"></div></figure>
+<p>1, 1, 1, 1, 1 だけは乱数の設定で効率が落ちる。まぜこぜに分けたときの差は小さい。近所どうしのもつれなら、短いループでも十分にできるため。</p>
+
+<h2>損失と往復</h2>
+<figure><figcaption>前半 32 個と後半 32 個のもつれ（bit）</figcaption><div class="sub">横軸は、ループを 1 本通るたびに部品で失う光。ほかにファイバーの損失（1 パルス分 33 m、0.2 dB/km）を含む。実線 = 片道、破線 = 往復</div><div class="leg" id="leg"></div><div class="multi" id="loss"></div></figure>
+<p>往復では光を 2 回失う。まぜこぜに分けたもつれで測ると、試した範囲のどの損失でも片道の方が多かった。</p>
+
+<h2>鏡のずれと、3 種類の逆</h2>
+<figure><figcaption>鏡が約 2% ずれたときの誤り（%）</figcaption><div class="sub">誤り = 1 − |tr(理想† × 実際)|² / 64²。ずれはループごとに標準偏差 2%、24 例の平均</div><div class="wide" id="error"></div></figure>
+<ul>
+<li><b>ループの順だけ逆：</b>同じ向きの 2 回と同じ。XY8 では途中で誤りの向きが裏返るので打ち消せたが、この回路にはその裏返しがない。</li>
+<li><b>全操作の順を逆（転置）：</b>50:50 で行き帰りのずれが同じなら、誤りが 3 割ほど少ない。設定を乱数にすると差は消える。</li>
+<li><b>順も向きも逆（ダガー）：</b>行きと帰りのずれが同じなら 0 になるが、元に戻るだけなので計算は残らない。行きと帰りでずれが変わった分だけが残るので、装置の変動を測る検査になる。ずっと同じずれは、この検査では見えない。</li>
+</ul>
+
+<h2>「逆」を圏論の言葉で</h2>
+<div class="wide"><table><tr><th>操作</th><th>行列では</th><th>呼び名</th><th>ループ回路での作り方</th></tr>
+<tr><td>順番だけ逆</td><td>転置</td><td>双対（dual）</td><td>パルスも後ろから順に混ぜる必要があり、全体をためて待つ</td></tr>
+<tr><td>各操作の向きだけ逆</td><td>複素共役</td><td>共役</td><td>鏡と位相の符号を変える</td></tr>
+<tr><td>両方</td><td>共役転置</td><td>ダガー（†）</td><td>上の 2 つを両方</td></tr></table></div>
+<p>鏡と位相の行列はどれも対称なので、「順番だけ逆」がそのまま転置になる。つまりダガー = 双対 × 共役。損失にもダガーはあるが、逆操作にはならない。</p>
+
+<h2>この実験で言えないこと</h2>
+<ul>
+<li>スクイーズド光と鏡だけなので、普通のコンピュータで効率よく真似できる範囲にある。もつれの量は、計算の速さを意味しない。</li>
+<li>往復の順だけ逆は、もう 1 組のループを逆順に置く想定。切り替え途中の損失や位相の揺らぎは入れていない。</li>
+<li>スクイーズは 10 dB、パルスは 64 個に固定した。数を変えると境目の損失も変わりうる。</li>
+</ul>
+<h2>続き</h2>
+<p><a href="zigzag.html">ジグザグとグレイコードの実験</a>。ダガーでもつれを折り返し、過去へ戻る線を何段つなげるかを調べた。</p>
+<p class="sub">計算: projects/quantum-exp の loops.js。鏡 1 枚のもつれは、損失ありでも手で解いた式と一致した。2026-12-28</p>
+</main><div id="tip"></div>
+<script src="loops-data.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip');
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const L={geo4:[1,2,4,8],fib4:[1,2,3,5],fib5:[1,2,3,5,8],geo5:[1,2,4,8,16],one5:[1,1,1,1,1]},nm=k=>L[k].join(', '),sum=k=>L[k].reduce((a,b)=>a+b),pc=(v,d=1)=>(v*100).toFixed(d)+'%';
+const cr=k=>`約 ${pc(DATA.cross['half '+k].c)}（50:50）、約 ${pc(DATA.cross['rand '+k].c)}（乱数）`;$('c1').textContent=cr('geo4');$('c2').textContent=cr('fib5');
+$('spread').innerHTML=table(['ループの長さ','合計','前半|後半<br>50:50','前半|後半<br>乱数','合計 1 あたり<br>乱数','まぜこぜ<br>乱数'],['geo4','fib4','one5','fib5','geo5'].map(k=>{const a=DATA.spread[`half ${k} fwd`],b=DATA.spread[`rand ${k} fwd`];return [nm(k),sum(k),a.half.toFixed(1),b.half.toFixed(1),(b.half/sum(k)).toFixed(2),b.rand.toFixed(1)]}));
+const SR=[['geo4','fwd'],['geo4','pal'],['fib5','fwd'],['fib5','pal']],col={geo4:'#257de0',fib5:'#f47230'},lab=([k,m])=>nm(k)+(m==='fwd'?' 片道':' 往復'),dash=m=>m==='pal'?'6 4':'none';
+$('leg').innerHTML=SR.map(q=>`<span><svg viewBox="0 0 26 8" style="display:inline-block;width:26px;height:8px;margin-right:5px"><line x1="1" x2="25" y1="4" y2="4" stroke="${col[q[0]]}" stroke-width="2" stroke-dasharray="${dash(q[1])}"/></svg>${lab(q)}</span>`).join('');
+const C=[0,.01,.02,.05,.1,.2],get=(kd,q,c)=>DATA.loss[`${kd} ${q[0]} ${q[1]} c${c}`].half;
+for(const [kd,t] of [['half','すべて 50:50 の鏡'],['rand','乱数の設定（12 例の平均）']]){const d=document.createElement('div');d.innerHTML=`<h3>${t}</h3>`;$('loss').append(d);
+ const W=420,H=240,l=34,r=18,T=10,B=34,X=c=>l+c/.2*(W-l-r),Y=v=>H-B-v/60*(H-T-B),s=el(d,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'損失ともつれ '+t});
+ for(const v of [0,20,40,60]){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},v)}
+ for(const c of [0,.05,.1,.15,.2])el(s,'text',{x:X(c),y:H-18,'text-anchor':'middle'},Math.round(c*100)+'%');el(s,'text',{x:W-r,y:H-3,'text-anchor':'end'},'1 ループの部品の損失');
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'});
+ for(const q of SR){el(s,'polyline',{points:C.map(c=>X(c)+','+Y(get(kd,q,c))).join(' '),fill:'none',stroke:col[q[0]],'stroke-width':2,'stroke-dasharray':dash(q[1])});for(const c of C)el(s,'circle',{cx:X(c),cy:Y(get(kd,q,c)),r:3.5,fill:col[q[0]],stroke:'#fffdf8','stroke-width':1.5})}
+ const h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'});
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width,c=C.reduce((a,x)=>Math.abs(X(x)-px)<Math.abs(X(a)-px)?x:a);cur.setAttribute('x1',X(c));cur.setAttribute('x2',X(c));cur.setAttribute('visibility','visible');
+  tip.style.display='block';tip.textContent=`損失 ${Math.round(c*100)}%\n`+SR.map(q=>lab(q)+': '+get(kd,q,c).toFixed(1)+' bit').join('\n');tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12)+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')});}
+{const d=document.createElement('details');d.innerHTML='<summary>数値を表で見る</summary><div class="wide">'+table(['設定','損失',...SR.map(lab)],['half','rand'].flatMap(k=>C.map(c=>[k==='half'?'50:50':'乱数',Math.round(c*100)+'%',...SR.map(q=>get(k,q,c).toFixed(1))])))+'</div>';$('loss').after(d)}
+$('error').innerHTML=table(['ループ','設定','ずれ','片道','同じ向きに 2 回','ループの順だけ逆','全操作の順を逆','ダガー'],['geo4','fib5'].flatMap(k=>['half','rand'].flatMap(s=>[['fixed','行き帰り同じ'],['fresh','行き帰り別']].map(([t,n])=>[nm(k),s==='half'?'50:50':'乱数',n,...['fwd','rep','pal','tr','dag'].map(m=>pc(Math.abs(DATA.error[`${s} ${k} ${t} ${m}`].err),2))]))));
+</script></html>

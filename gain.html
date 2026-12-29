@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>何に使えるか</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#161616;--sub:#5a564e;--grid:#e3ddd0;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:920px;margin:auto}h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:18px;margin:36px 0 8px}h3{font-size:15px;margin:20px 0 4px}p{margin:0 0 12px}a{color:var(--blue)}
+.sub{color:var(--sub);font-size:13px}ol,ul{padding-left:1.4em;margin:0 0 12px}li{margin:5px 0}
+figure{margin:14px 0 20px;background:var(--card);padding:14px 16px;border-radius:8px}figcaption{font-weight:600}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 20px;margin-top:8px}.multi h3{font-size:13px;margin:0}
+svg{width:100%;height:auto;display:block}svg text{font-size:11.5px;fill:var(--sub)}
+.leg{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap;margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{text-align:left;vertical-align:top;padding:4px 10px 4px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}.wide{overflow-x:auto;margin-bottom:14px}.wide td:first-child{white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#161616;color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;white-space:pre;display:none;z-index:9}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 20px}.calc label{font-size:13px}.calc input{width:100%;accent-color:#1d4ed8}#ans{font-size:20px;font-weight:600;margin:12px 0 2px}
+</style>
+<main>
+<div class="sub"><a href="/">ダッシュボード</a> / <a href="summary.html">量子ループの実験まとめ</a> / 何に使えるか</div>
+<h1>「壁に当てずに、壁があると知る」は何に使えるか</h1>
+<p>実験 9〜15 の結果から、実用の見込みを考えた。まず、普通に光を当てて調べる方法に比べて、物が吸収する光をどれだけ減らせるかを計算し、その数字をもとに使い道を選んだ。すべて手元の計算で、実機の実験ではない。</p>
+
+<h2>結論（実験 16）</h2>
+<ol>
+<li><b>向いているのは「あるか、ないか」を、傷みやすい物に対して調べる仕事。</b>損失 1%・ずれ 0.01 rad の装置で、吸収される光は約 1/10 になる。</li>
+<li><b>装置の質がすべてを決める。</b>完全な壁の場合、損失 5% では 1/3 に届かない。損失 0.1% でも、ずれが 0.03 rad 残れば約 1/10 で止まる。</li>
+<li><b>装置なしで今日から使えるのは、考え方の方。</b>「やり直すときは、条件を変える」がその 1 つ。</li>
+</ol>
+
+<h2>計算機: 吸収される光は何分の 1 になるか</h2>
+<figure><div class="calc">
+<label>物の透過率 <b id="vT"></b><input type="range" id="iT" min="0" max="95" value="0"></label>
+<label>1 周の損失 <b id="ve"></b><input type="range" id="ie" min="-3" max="-1" step="0.05" value="-2"></label>
+<label>残った位相のずれ <b id="vp"></b><input type="range" id="ip" min="0" max="0.1" step="0.001" value="0.01"></label>
+<label>検出器の効率 <b id="vh"></b><input type="range" id="ih" min="30" max="99" value="90"></label>
+</div><div id="ans" aria-live="polite"></div><div class="sub" id="ans2"></div></figure>
+<figure><figcaption>残ったずれと、吸収を減らせる倍率（完全な壁、検出器の効率 90%）</figcaption><div class="leg" id="l"></div><div id="g"></div></figure>
+<div class="wide" id="t"></div>
+<p class="sub">数字は「何分の 1 にできるか」。見分ける力（チェルノフ情報量）を、物が吸収する光子 1 個あたりで比べた。何度も測るときの極限の値で、1 個や 2 個の光で決めるときは少しずれる。</p>
+
+<h2>装置を使うアイデア</h2>
+<div class="wide"><table><tr><th>使い道</th><th>なぜ向くか</th><th>壁になること</th><th>見込み</th></tr>
+<tr><td>電子顕微鏡で、壊れやすい試料の有無や輪郭を見る</td><td>電子は試料を壊すので、減らす価値が大きい。穴か物かの二択に近い</td><td>電子を低い損失で何周も回す装置が難しい</td><td>価値は最大。<a href="https://arxiv.org/abs/1409.0044">Thomas ほか 2014</a> などの研究がある段階</td></tr>
+<tr><td>光で変質する物の、有無や位置の検査（感光材、光に弱い生体試料など）</td><td>「あるか、ないか」で足りる</td><td>害のない色の光で見えるなら、それで済む。害のある色でしか見えない物に限られる</td><td>条件が合えば有望。光での撮影は <a href="https://arxiv.org/abs/quant-ph/9803060">White ほか 1998</a> が、髪の毛や針金で実験済み</td></tr>
+<tr><td>濃淡の写真を撮る</td><td>—</td><td>透過率を細かく測る用途では、得にならないことが示されている（<a href="https://arxiv.org/abs/2607.25699">Wildfeuer 2026</a>）</td><td>向かない</td></tr>
+<tr><td>状態や秘密を送る通信</td><td>—</td><td><a href="trace.html">実験 13</a> のとおり損失に弱く、外に漏れる情報も多い。光をそのまま送る方がよい</td><td>向かない</td></tr></table></div>
+
+<h2>装置なしで使えるアイデア</h2>
+<p>物理ではなく、判定の組み立て方として使える。効果の数字は、上の光の計算でのもの。ほかの分野での効き目は、それぞれで確かめる必要がある。</p>
+<ul>
+<li><b>やり直しは、条件を変えて行う。</b>失敗の原因が毎回ばらばらなら、やり直すほど間違いは減る。原因が共通なら、同じやり直しは何度しても同じ間違いをする（<a href="jitter.html">実験 14</a> では、0.7% のはずが 44%）。例: 監視の再確認を別の経路や別の時刻で行う、AI に確かめさせるとき聞き方や資料を変える。</li>
+<li><b>回数を増やす前に、原因が共通かを調べる。</b>同じ対象を 2 回ずつ試し、2 回とも間違う割合を見る。1 回の間違いの 2 乗よりずっと多ければ、共通の原因がある。</li>
+<li><b>片方の答えだけが確実な検査を選ぶ。</b>「なし」が 1 度出れば確定、という形なら、「ある」のときだけ念を押せばよく、手間が偏って減る。</li>
+<li><b>共通の原因は、工夫で避けるより直接減らす。</b><a href="echo.html">実験 15</a> では、工夫で 1〜2 割、原因を半分にすると 3〜4 割減った。</li>
+</ul>
+
+<h2>おすすめの次の一歩</h2>
+<ol>
+<li><b>今すぐ:</b> 手元の監視や自動処理の「再試行」を見直し、同じ失敗を繰り返していないかを記録から調べる。装置がいらず、効果を数字で確かめられる。</li>
+<li><b>装置に触れる機会があれば:</b> 安いレーザーと鏡で 1 周だけの干渉計を作る。原理（壁を置くと暗い出口が光る）は、普通の光でも見られる。</li>
+</ol>
+
+<h2>この計算で言えないこと</h2>
+<ul>
+<li>比べた相手は、光を 1 回通すだけの方法。害のない色の光、位相を見る顕微鏡など、ほかの方法とは比べていない。</li>
+<li>物の透過率と残ったずれの大きさは、判定する側が知っているとした。物が光の位相を変えることは考えていない。検出器の誤作動も入れていない。</li>
+<li>物があるとき、吸収を減らす代わりに、時間と、使う光の数は増える。</li>
+<li>物が透ける場合にも「ない」と見分けるなら得があることは、Wildfeuer 2026 に既にある。White ほかは検索の要約だけで確認した。</li>
+</ul>
+<p class="sub">計算: projects/quantum-exp の gain.js（--test で、実験 10 と一致すること、二項分布の総当たりと減り方が合うことを確認）。2026-12-29</p>
+</main><div id="tip"></div>
+<script src="gain-data.js"></script>
+<script>
+const PI=Math.PI;
+function lap(N, T, e, p) { const c = Math.cos(PI/2/N), s = Math.sin(PI/2/N), q = Math.sqrt(T), C = q*Math.cos(p), S = q*Math.sin(p); let a = 1, ai = 0, b = 0, bi = 0, abs = 0, left = 1; for (let k = 0; k < N; k++) { [a, b, ai, bi] = [c*a-s*b, s*a+c*b, c*ai-s*bi, s*ai+c*bi]; abs += left*(1-T)*(b*b+bi*bi); [b, bi] = [C*b-S*bi, S*b+C*bi]; left *= 1-e; } return { a: left*(a*a+ai*ai), b: left*(b*b+bi*bi), abs }; }
+function chernoff(P, Q) { const f = s => { let t = 0; P.forEach((x, i) => { if (x > 0 && Q[i] > 0) t += x**s*Q[i]**(1-s); }); return t; }; let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const x = lo+(hi-lo)/3, y = hi-(hi-lo)/3; if (f(x) < f(y)) hi = y; else lo = x; } return -Math.log(f((lo+hi)/2)); } // f は s について凸
+const three = (z, eta) => { const x = eta*z.a, y = eta*z.b; return [x, y, 1-x-y]; };
+const loop = (N, T, e, p, eta) => { const w = lap(N, T, e, p); return chernoff(three(w, eta), three(lap(N, 1, e, p), eta))/w.abs; };
+const direct = (T, e, eta) => chernoff([eta*(1-e)*T, 1-eta*(1-e)*T], [eta*(1-e), 1-eta*(1-e)])/(1-T); // 1 回だけ通す
+const Ns = [...new Set(Array.from({ length: 70 }, (_, i) => Math.round(2*1500**(i/69))))];
+function best(T, e, p, eta) { let b = { v: 0 }; for (const N of Ns) { const v = loop(N, T, e, p, eta); if (v > b.v) b = { N, v }; } return { N: b.N, gain: b.v/direct(T, e, eta) }; } // gain = 何分の 1 か
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),tip=$('tip'),C=['#257de0','#f47230','#1baf7a','#8a5cd6','#8a8578'];
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+const table=(h,r)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';
+const pc=(p,d=1)=>(Math.abs(p)*100).toFixed(d)+'%',ls=e=>+(e*100).toPrecision(3)+'%',leg=(id,a)=>$(id).innerHTML=a.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// S: [{n 名前, c 色, p [[x,y]], dash}]。lx = 横軸を対数に
+function plot(box,S,{H=240,x0,x1,y1,lx,xt,yt,xl,dots=[],ref,fx=String,fy=pc}){const W=Math.max(290,Math.min(860,box.clientWidth||400)),l=42,r=20,T=12,B=38,g=v=>lx?Math.log(v):v,X=v=>l+(g(v)-g(x0))/(g(x1)-g(x0))*(W-l-r),Y=v=>H-B-v/y1*(H-T-B),s=el(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':xl});
+ for(const v of yt){el(s,'line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#e3ddd0'});el(s,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},+(v*100).toFixed(1)+'%')}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-20,'text-anchor':'middle'},fx(v));el(s,'text',{x:W-r,y:H-4,'text-anchor':'end'},xl);
+ if(ref)el(s,'line',{x1:l,x2:W-r,y1:Y(ref),y2:Y(ref),stroke:'#161616','stroke-dasharray':'5 4'});
+ for(const [x,y,c] of dots)el(s,'circle',{cx:X(x),cy:Y(y),r:2.2,fill:c,opacity:.55});
+ for(const q of S)el(s,'polyline',{points:q.p.map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',stroke:q.c,'stroke-width':2.2,'stroke-linejoin':'round','stroke-dasharray':q.dash||'none'});
+ const cur=el(s,'line',{y1:T,y2:H-B,stroke:'#8a8578',visibility:'hidden'}),h=el(s,'rect',{x:l,y:T,width:W-l-r,height:H-T-B,fill:'transparent'}),K=S[0].p;
+ h.addEventListener('pointermove',v=>{const b=s.getBoundingClientRect(),px=(v.clientX-b.left)*W/b.width;let j=0;K.forEach((q,i)=>{if(Math.abs(X(q[0])-px)<Math.abs(X(K[j][0])-px))j=i});const x=X(K[j][0]);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');tip.style.display='block';tip.textContent=xl+' '+fx(K[j][0])+'\n'+S.map(q=>`${q.n}: ${fy(q.p[j][1])}`).join('\n');tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,v.clientX+12))+'px';tip.style.top=v.clientY+14+'px'});
+ h.addEventListener('pointerleave',()=>{tip.style.display='none';cur.setAttribute('visibility','hidden')})}
+const D=DATA.out,P=[0,.003,.01,.03,.1],E=[.001,.01,.05],T=[0,.1,.5,.9],f1=v=>v>=20?String(Math.round(v)):v.toFixed(1);
+$('t').innerHTML=table(['物の透過率','1 周の損失',...P.map(p=>'ずれ '+(p?p+' rad':'なし'))],T.flatMap(t=>E.map(e=>[t?t*100+'%':'0%（完全な壁）',ls(e),...P.map(p=>f1(D.find(q=>q.T===t&&q.e===e&&q.p===p).gain))])));
+leg('l',E.map((e,i)=>['1 周の損失 '+ls(e),C[i]]));
+{const X=Array.from({length:21},(_,i)=>i*.005),S=E.map((e,i)=>({n:'損失 '+ls(e),c:C[i],p:X.map(x=>[x,best(0,e,x,.9).gain/100])}));plot($('g'),S,{x0:0,x1:.1,y1:1.2,xt:[0,.025,.05,.075,.1],yt:[],xl:'残ったずれ（rad / 周）',fy:v=>f1(v*100)+' 倍'});
+ const s=$('g').querySelector('svg'),W=+s.getAttribute('viewBox').split(' ')[2];for(const v of [0,25,50,75,100]){const y=240-38-v/120*190;s.prepend(el(s,'line',{x1:42,x2:W-20,y1:y,y2:y,stroke:'#e3ddd0'}));el(s,'text',{x:36,y:y+4,'text-anchor':'end'},v+'倍')}}
+const calc=()=>{const t=$('iT').value/100,e=10**$('ie').value,p=+$('ip').value,h=$('ih').value/100,b=best(t,e,p,h);$('vT').textContent=Math.round(t*100)+'%';$('ve').textContent=ls(+e.toPrecision(2));$('vp').textContent=p+' rad';$('vh').textContent=Math.round(h*100)+'%';
+ $('ans').textContent=b.gain>1?`吸収される光は 約 1/${f1(b.gain)}`:'得にならない（普通に光を当てる方がよい）';$('ans2').textContent=`最適な回数は約 ${b.N} 回`};
+for(const i of ['iT','ie','ip','ih'])$(i).addEventListener('input',calc);calc();
+</script></html>
